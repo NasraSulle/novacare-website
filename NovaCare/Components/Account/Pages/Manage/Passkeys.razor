@@ -13,7 +13,7 @@
 <div class="d-flex flex-column flex-sm-row align-start align-sm-center justify-space-between mb-4 gap-2">
     <div>
         <MudText Typo="Typo.h5" Style="font-weight: 600;">Manage Passkeys</MudText>
-        <MudText Typo="Typo.body2" Color="Color.Secondary">
+        <MudText Typo="Typo.body2" Class="text-muted">
             Sign in faster and more securely using biometrics, device PIN, or hardware security keys
         </MudText>
     </div>
@@ -45,7 +45,7 @@
                                     <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
                                         @(passkey.Name ?? "Unnamed passkey")
                                     </MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    <MudText Typo="Typo.caption" Class="text-muted">
                                         WebAuthn / FIDO2 Security Credential
                                     </MudText>
                                 </div>
@@ -81,9 +81,9 @@
         else
         {
             <MudPaper Elevation="0" Outlined="true" Class="pa-6 rounded-lg text-center" Style="background-color: rgba(63,81,181,0.02);">
-                <MudIcon Icon="@Icons.Material.Outlined.KeyOff" Size="Size.Large" Color="Color.Secondary" Class="mb-2" />
+                <MudIcon Icon="@Icons.Material.Outlined.KeyOff" Size="Size.Large" Class="text-muted mb-2" />
                 <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">No passkeys registered yet</MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                <MudText Typo="Typo.body2" Class="text-muted">
                     Add a passkey below to enable passwordless sign-in on this device.
                 </MudText>
             </MudPaper>
@@ -105,7 +105,7 @@
                     <div class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center gap-3">
                         <div>
                             <MudText Typo="Typo.subtitle2" Style="font-weight: 600;">Register a New Device or Security Key</MudText>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            <MudText Typo="Typo.caption" Class="text-muted">
                                 Your browser will prompt you to verify using Touch ID, Windows Hello, or a USB security key.
                             </MudText>
                         </div>

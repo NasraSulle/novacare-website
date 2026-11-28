@@ -392,21 +392,21 @@ namespace NovaCare.Services
                             <table class='claim-details-table'>
                                 <tr>
                                     <td class='claim-field-label'>Patient Name:</td>
-                                    <td class='claim-field-value'>&nbsp;</td>
+                                    <td class='claim-field-value'>{dto.ClaimPacket?.ClaimPatient?.ToUpper()}</td>
                                     <td class='claim-field-label'>Insurance Provider:</td>
-                                    <td class='claim-field-value'>&nbsp;</td>
+                                    <td class='claim-field-value'>{dto.ClaimPacket?.InsuranceProvider?.ToUpper()}</td>
                                 </tr>
                                 <tr>
                                     <td class='claim-field-label'>Patient / File ID:</td>
-                                    <td class='claim-field-value'>&nbsp;</td>
+                                    <td class='claim-field-value'>{dto.ClaimPacket?.ClaimPatientId} / {dto.ClaimPacket?.ClaimPatientVisitId}</td>
                                     <td class='claim-field-label'>Policy / Member No:</td>
-                                    <td class='claim-field-value'>&nbsp;</td>
+                                    <td class='claim-field-value'>{dto.ClaimPacket?.PatientCard}</td>
                                 </tr>
                                 <tr>
                                     <td class='claim-field-label'>Attending Clinician:</td>
                                     <td class='claim-field-value'>{preparedBy}</td>
                                     <td class='claim-field-label'>Authorization / Claim ID:</td>
-                                    <td class='claim-field-value'>{docRefNumber}</td>
+                                    <td class='claim-field-value'>{dto.ClaimPacket?.Auth} / {dto.ClaimPacket?.ClaimNumber}</td>
                                 </tr>
                             </table>
                         </div>");

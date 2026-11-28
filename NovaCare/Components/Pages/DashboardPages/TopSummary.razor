@@ -1,13 +1,12 @@
-﻿<MudItem xs="12">
-    <MudItem xs="12" Class="pa-5 surface-card animate-rise-in h-100 bg-white">
-        <MudGrid Spacing="2" Justify="Justify.Center" Class="pa-0">
+﻿<MudPaper Elevation="0" Class="pa-5 surface-card animate-rise-in h-100">
+    <MudGrid Spacing="2" Justify="Justify.Center" Class="pa-0">
             <!-- Left Side: Texts -->
             <MudItem xs="8" Class="d-flex flex-column justify-center">
                 <MudText Typo="Typo.subtitle1" Class="">
                     @Title
                 </MudText>
 
-                <MudText Typo="Typo.h4" Class="font-weight-bold mt-1" Style="color: #1e293b;">
+                <MudText Typo="Typo.h4" Class="font-weight-bold mt-1">
                     @DataCount.ToString("N0")
                 </MudText>
             </MudItem>
@@ -19,8 +18,7 @@
                 </MudAvatar>
             </MudItem>
         </MudGrid>
-    </MudItem>
-</MudItem>
+    </MudPaper>
 
 @code {
     [Parameter] public string? Icon { get; set; }

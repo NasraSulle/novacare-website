@@ -129,6 +129,8 @@ namespace NovaCare.Services
                             MiddleName = staff.MiddleName,
                             LastName = staff.LastName,
                             StaffPhoto = staff.StaffPhoto,
+                            Bio = staff.Bio,
+                            IsSuspended = staff.IsSuspended,
                             Email = staff.Email == null ? string.Empty : staff.Email,
 
                             // Clinical Titles (StaffTypeId == 2)

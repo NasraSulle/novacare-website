@@ -3,9 +3,9 @@
 @using Microsoft.AspNetCore.Authorization
 
 @rendermode InteractiveServer
-<MudPopoverProvider />
+@* <MudPopoverProvider />
 <MudDialogProvider />
-<MudSnackbarProvider />
+<MudSnackbarProvider /> *@
 
 @attribute [Authorize]
 <PageTitle>Patients - NovaCare</PageTitle>
@@ -18,10 +18,11 @@
     </div>
 
     @* Primary Category Tabs + Sub-Filter Tabs TabPanelsClass="pa-3 pa-sm-6"*@
-    <MudPaper Elevation="0" Outlined="true" Class="overflow-hidden" Style="background-color: rgba(246,246,246,1) !important;">
+        <MudPaper Elevation="0" Class="pa-0 surface-card animate-rise-in h-100">
+    @* <MudPaper Elevation="0" Outlined="true" Class="overflow-hidden" Style="background-color: rgba(246,246,246,1) !important;"> *@
         <MudTabs Elevation="0"
                  Rounded="false" Border="true"
-                 TabHeaderClass="bg-secondary-subtle"
+                 TabHeaderClass="mud-tab-header-subtle"
                  Position="Position.Top"
                  SliderColor="Color.Primary"
                  Centered="false">
@@ -73,7 +74,7 @@
             <MudTabs Elevation="0"
                      Rounded="false"
                      ApplyEffectsToContainer="true"
-                     TabHeaderClass="bg-primary-subtle"
+                     TabHeaderClass="mud-tab-header-subtle"
                      SliderColor="Color.Error"
                      TabPanelsClass="pa-3 pa-sm-6 w-100"
                      Centered="false">

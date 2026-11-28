@@ -2,37 +2,37 @@
 @using NovaCare.Shared.DTOs.StaffDTOs
 @inherits LayoutComponentBase
 
-<MudThemeProvider IsDarkMode="darkMode" />
-
 <AuthorizeView>
     <Authorized>
         <MudLayout>
-            <MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Never" ariant="@DrawerVariant.Responsive" Elevation="2">
+            <MudDrawer id="nav-drawer" @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Never" Variant="@DrawerVariant.Responsive" Elevation="2">
                 <NavMenu CurrentUser="currentUser" />
             </MudDrawer>
-            
-            @* <MudAppBar Elevation="1" Color="@(darkMode ? Color.Default : Color.Transparent)"> rgba(246,246,246,1) || rgba(22,35,104,0.1) *@
-            <MudAppBar Elevation="0" Class="border-1 border-top border-start border-end border-secondary-subtle" Color="@(darkMode ? Color.Default : Color.Transparent)" Style="background-color: #ffffff  !important;">
-                <MudStaticNavDrawerToggle DrawerId="nav-drawer" @bind-Open="_drawerOpen" Icon="@Icons.Material.Filled.Menu" Color="Color.Default" Edge="Edge.Start" />
+
+            <MudAppBar Elevation="0"
+                       Class="border-1 border-top border-start border-end"
+                       Style="background-color: var(--mud-palette-appbar-background); color: var(--mud-palette-appbar-text); border-color: var(--mud-palette-divider) !important;">
+                <MudStaticNavDrawerToggle DrawerId="nav-drawer" @bind-Open="_drawerOpen" Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" />
                 <MudText Typo="Typo.h5" Class="ml-3">NovaCare</MudText>
                 <MudSpacer />
-                @* <MudIconButton Icon="@(darkMode ? Icons.Material.Filled.WbSunny : Icons.Material.Filled.DarkMode)" OnClick="ChangeTheme" /> *@
-                @* <Themer /> *@
+                <div class="border-top-0 border-bottom-0 border-start-0 border-end border-1 pe-2" style="border-color: var(--mud-palette-divider) !important;">
+                    <small><Greeting /></small>
+                </div>
+                <Themer @bind-DarkMode="darkMode" />
             </MudAppBar>
 
-            <MudMainContent Class="pt-16" Style="background-color:rgb(239, 241, 240); min-height: 100vh;">
-                @* <MudMainContent Class="pt-16"> rgb(239, 241, 240) || mine rgba(22,35,104,0.1)*@
+            <MudMainContent Class="pt-16" Style="min-height: 100vh; background-color: var(--mud-palette-background);">
                 @Body
             </MudMainContent>
         </MudLayout>
     </Authorized>
     <NotAuthorized>
-        <MudMainContent Class="pt-0">
+        <MudThemeProvider />
+        <MudMainContent Class="pt-0" Style="min-height: 100vh; background-color: var(--mud-palette-background);">
             @Body
         </MudMainContent>
     </NotAuthorized>
 </AuthorizeView>
-
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
@@ -50,12 +50,4 @@
     {
         currentUser = await userService.GetLoggedInUserAsync();
     }
-
-    private void ChangeTheme()
-    {
-        darkMode = !darkMode;
-        StateHasChanged();
-    }
 }
-
-

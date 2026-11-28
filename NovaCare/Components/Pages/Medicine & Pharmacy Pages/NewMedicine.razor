@@ -1,7 +1,7 @@
 ﻿@using NovaCare.Shared.DTOs.MedicineDTOs
 @inject IDialogService DialogService
 
-<MudDialog>
+<MudDialog Style="background-color: var(--dialog-bg) !important;">
     <DialogContent>
         <EditForm Model="CurrentMedicine" method="post" OnValidSubmit="SaveMedicineAsync" FormName="newmedicine">
             <MudGrid Spacing="3" Class="pa-3">

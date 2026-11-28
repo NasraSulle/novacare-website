@@ -10,7 +10,7 @@
 
 <PageTitle>Edit Staff - NovaCare</PageTitle>
 
-<MudDialog @bind-Visible="isDesignCorner" Style="background-color: rgba(246,246,246,1) !important;">
+<MudDialog @bind-Visible="isDesignCorner" Style="background-color: var(--dialog-bg) !important;">
     <TitleContent>
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
             <MudGrid Justify="Justify.SpaceBetween">
@@ -56,7 +56,7 @@
                                                     }
                                                     else
                                                     {
-                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="190" Width="190" Src="@( $"data:image/jpeg;base64,{Convert.ToBase64String(CurrentStaff.StaffPhoto)}" )" Alt="Profile Photo" Elevation="0" Class="rounded-2" />
+                                                        <MudImage ObjectFit="ObjectFit.Cover" Height="190" Width="190" Src="@( $"data:image/jpeg;base64,{Convert.ToBase64String(CurrentStaff.StaffPhoto)}" )" Alt="Profile Photo" Elevation="0" Class="rounded-circle ms-2 mt-2" />
                                                     }
 
                                                     @if (isShowCamera)
@@ -139,7 +139,7 @@
                                 {
                                 <MudPaper Elevation="0" Outlined="true" Class="overflow-hidden rounded-1 border border-solid mud-border-lines-default">
                                     @* Decorative Top Cover Banner *@
-                                        <div style="height: 95px; background: linear-gradient(to left, #4e3ee0ff, rgba(78, 62, 224, 0.5)); position: relative;">
+                                        <div class="edit-staff" style="height: 95px; position: relative;">
                                         @if (CurrentUser.IsUpdateOrEditStaff)
                                         {
                                             <MudTooltip Text="Edit Staff Profile">
@@ -193,61 +193,61 @@
                                                         </div>
                                                     }
                                                 </MudElement>
+
+                                                
+                                                    @* Staff Name, Badges & Metadata *@
+                                                    <MudElement HtmlTag="div" Class="d-flex flex-column justify-end align-start ms-3 pb-2">
+                                                        @{
+                                                            bool isAvailable = string.Equals(CurrentStaff.StaffStatusName, "Available", StringComparison.OrdinalIgnoreCase);
+                                                            bool isSus = CurrentStaff.IsSuspended;
+                                                        }
+
+                                                        @* Name & Status Pills Row *@
+                                                        <div class="d-flex flex-wrap align-center justify-center justify-sm-start gap-2 mb-1">
+                                                            <MudText Typo="Typo.h5" Style="font-weight: 700; letter-spacing: -0.3px;">
+                                                                @($"{CurrentStaff.FisrtName} {CurrentStaff.MiddleName} {CurrentStaff.LastName}".Replace("  ", " "))
+                                                            </MudText>
+
+                                                            <MudChip T="string"
+                                                                     Color="@(isAvailable ? Color.Success : Color.Error)"
+                                                                     Variant="Variant.Text"
+                                                                     Size="Size.Small"
+                                                                     Icon="@(isAvailable ? Icons.Material.Rounded.CheckCircle : Icons.Material.Rounded.Cancel)"
+                                                                     Class="px-2"
+                                                                     Style="font-weight: 600; background-color: rgba(var(--mud-palette-success-rgb), 0.1);">
+                                                                @(string.IsNullOrWhiteSpace(CurrentStaff.StaffStatusName) ? "Unknown" : CurrentStaff.StaffStatusName)
+                                                            </MudChip>
+
+                                                            <MudChip T="string"
+                                                                     Color="@(isSus ? Color.Warning : Color.Info)"
+                                                                     Variant="Variant.Outlined"
+                                                                     Size="Size.Small"
+                                                                     Icon="@(isSus ? Icons.Material.Rounded.PauseCircle : Icons.Material.Rounded.VerifiedUser)"
+                                                                     Style="font-weight: 600;">
+                                                                @(isSus ? "Suspended" : "Active")
+                                                            </MudChip>
+                                                        </div>
+
+                                                        @* Metadata Row with Subtle Icons *@
+                                                        <div class="d-flex flex-wrap align-center justify-center justify-sm-start gap-4 mud-text-secondary">
+                                                            <div class="d-flex align-center gap-1">
+                                                                <MudIcon Icon="@Icons.Material.Rounded.Badge" Size="Size.Small" Color="Color.Primary" />
+                                                                <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                                                                    ID: @CurrentStaff.EmployeeId
+                                                                </MudText>
+                                                            </div>
+
+                                                            <MudDivider Vertical="true" FlexItem="true" Class="my-1 d-none d-sm-block" />
+
+                                                            <div class="d-flex align-center gap-1">
+                                                                <MudIcon Icon="@Icons.Material.Rounded.PersonOutline" Size="Size.Small" />
+                                                                <MudText Typo="Typo.body2">
+                                                                    @($"{CurrentStaff.Age} yrs • {CurrentStaff.Gender}")
+                                                                </MudText>
+                                                            </div>
+                                                        </div>
+                                                    </MudElement>
                                             </MudItem>
-
-                                            @* Staff Name, Badges & Metadata *@
-                                            <MudItem xs="12" sm="12" Class="text-center text-sm-start pt-2 pt-sm-4">
-                                                @{
-                                                    bool isAvailable = string.Equals(CurrentStaff.StaffStatusName, "Available", StringComparison.OrdinalIgnoreCase);
-                                                    bool isSus = CurrentStaff.IsSuspended;
-                                                }
-
-                                                @* Name & Status Pills Row *@
-                                                <div class="d-flex flex-wrap align-center justify-center justify-sm-start gap-2 mb-1">
-                                                    <MudText Typo="Typo.h5" Style="font-weight: 700; letter-spacing: -0.3px;">
-                                                        @($"{CurrentStaff.FisrtName} {CurrentStaff.MiddleName} {CurrentStaff.LastName}".Replace("  ", " "))
-                                                    </MudText>
-
-                                                    <MudChip T="string"
-                                                             Color="@(isAvailable ? Color.Success : Color.Error)"
-                                                             Variant="Variant.Text"
-                                                             Size="Size.Small"
-                                                             Icon="@(isAvailable ? Icons.Material.Rounded.CheckCircle : Icons.Material.Rounded.Cancel)"
-                                                             Class="px-2"
-                                                             Style="font-weight: 600; background-color: rgba(var(--mud-palette-success-rgb), 0.1);">
-                                                        @(string.IsNullOrWhiteSpace(CurrentStaff.StaffStatusName) ? "Unknown" : CurrentStaff.StaffStatusName)
-                                                    </MudChip>
-
-                                                    <MudChip T="string"
-                                                             Color="@(isSus ? Color.Warning : Color.Info)"
-                                                             Variant="Variant.Outlined"
-                                                             Size="Size.Small"
-                                                             Icon="@(isSus ? Icons.Material.Rounded.PauseCircle : Icons.Material.Rounded.VerifiedUser)"
-                                                             Style="font-weight: 600;">
-                                                        @(isSus ? "Suspended" : "Active")
-                                                    </MudChip>
-                                                </div>
-
-                                                @* Metadata Row with Subtle Icons *@
-                                                <div class="d-flex flex-wrap align-center justify-center justify-sm-start gap-4 mt-2 mud-text-secondary">
-                                                    <div class="d-flex align-center gap-1">
-                                                        <MudIcon Icon="@Icons.Material.Rounded.Badge" Size="Size.Small" Color="Color.Primary" />
-                                                        <MudText Typo="Typo.body2" Style="font-weight: 600;">
-                                                            ID: @CurrentStaff.EmployeeId
-                                                        </MudText>
-                                                    </div>
-
-                                                    <MudDivider Vertical="true" FlexItem="true" Class="my-1 d-none d-sm-block" />
-
-                                                    <div class="d-flex align-center gap-1">
-                                                        <MudIcon Icon="@Icons.Material.Rounded.PersonOutline" Size="Size.Small" />
-                                                        <MudText Typo="Typo.body2">
-                                                            @($"{CurrentStaff.Age} yrs • {CurrentStaff.Gender}")
-                                                        </MudText>
-                                                    </div>
-                                                </div>
-                                            </MudItem>
-
                                         </MudGrid>
                                     </div>
                                 </MudPaper>
@@ -470,7 +470,7 @@
                                             <MudTabs Elevation="0"
                                                      Rounded="false"
                                                      ApplyEffectsToContainer="true"
-                                                     TabHeaderClass="bg-secondary-subtle no-uppercase-tabs rounded-5"
+                                                     TabHeaderClass="mud-tab-header-subtle no-uppercase-tabs rounded-5"
                                                      SliderColor="Color.Error"
                                                      TabPanelsClass="pa-5"
                                                      Centered="true">
@@ -546,7 +546,7 @@
                                                         <MudGrid Spacing="1" Class="overflow-auto" Style="height:255px;">
                                                             <!-- Left Column: Patient Metrics -->
                                                             <MudItem xs="12" md="6">
-                                                                <MudPaper Outlined="true" Class="pa-3 rounded-lg bg-secondary-subtle">
+                                                                <MudPaper Outlined="true" Class="pa-3 rounded-lg" Style="background-color: var(--mud-palette-background-gray);">
                                                                     <MudText Typo="Typo.subtitle2" Color="Color.Secondary" Class="mb-2">PATIENT SUMMARY</MudText>
 
                                                                     <div class="d-flex justify-space-between align-center">
@@ -595,7 +595,7 @@
 
                                                             <!-- Right Column: Shift & Availability Cards -->
                                                             <MudItem xs="12" md="6" Class="d-flex flex-column">
-                                                                <MudPaper Outlined="true" Class="pa-4 rounded-lg d-flex align-center justify-space-between mb-3 bg-secondary-subtle" Style="background-color: var(--mud-palette-background-grey);">
+                                                                <MudPaper Outlined="true" Class="pa-4 rounded-lg d-flex align-center justify-space-between mb-3" Style="background-color: var(--mud-palette-background-gray);">
                                                                     <div>
                                                                         <MudText Typo="Typo.caption" Color="Color.Secondary">TODAY WORKING HOURS</MudText>
                                                                         <MudText Typo="Typo.h5" Color="Color.Primary" Class="font-weight-bold">8 Hrs</MudText>
@@ -603,13 +603,14 @@
                                                                     <MudIcon Icon="@Icons.Material.Filled.AccessTime" />
                                                                 </MudPaper>
 
-                                                                <MudPaper Outlined="true" Class="pa-4 rounded-lg d-flex align-center justify-space-between bg-secondary-subtle" Style="background-color: var(--mud-palette-background-grey);">
+                                                                <MudPaper Outlined="true" Class="pa-4 rounded-lg d-flex align-center justify-space-between" Style="background-color: var(--mud-palette-background-gray);">
                                                                     <div>
                                                                         <MudText Typo="Typo.caption" Color="Color.Secondary">AVAILABILITY</MudText>
                                                                         <MudText Typo="Typo.subtitle2" Class="font-weight-bold">8:00 AM – 4:00 PM</MudText>
                                                                     </div>
                                                                     <MudIcon Icon="@Icons.Material.Filled.EventAvailable" />
                                                                 </MudPaper>
+
                                                             </MudItem>
                                                         </MudGrid>
                                                     </MudTabPanel>
@@ -624,15 +625,11 @@
                                                             <MudItem md="12" Style="display:flex; justify-content:space-between; background-color:rgba(0,0,0,0.09)" Class="pa-2 rounded-2 mb-2"><MudText Typo="Typo.subtitle2">Sunday</MudText><MudText Typo="Typo.caption">8:00 AM – 4:00 PM</MudText></MudItem>
                                                         </MudGrid>
                                                     </MudTabPanel>
-                                                    <MudTabPanel Text="Archivements" Style="">
-                                                        <MudCard Elevation="0" Outlined="true" Class="overflow-auto bg-secondary-subtle" Style="height:255px;">
+                                                    <MudTabPanel Text="About" Style="">
+                                                        <MudCard Elevation="0" Outlined="true" Class="overflow-auto"  Style="height:255px; background-color: var(--mud-palette-background-gray);">
                                                             <MudCardContent>
-                                                                <MudText>General Achivement</MudText>
-                                                                <MudText Typo="Typo.body2">Dr. @CurrentStaff.LastName specializes in interventional cardiology with a focus on minimally invasive procedures. She completed her fellowship at Johns Hopkins and has published 24 peer-reviewed papers.</MudText>
-                                                            </MudCardContent>
-                                                            <MudCardContent>
-                                                                <MudText>Hospital Achivement</MudText>
-                                                                <MudText Typo="Typo.body2">Dr. @CurrentStaff.LastName specializes in interventional cardiology with a focus on minimally invasive procedures. She completed her fellowship at Johns Hopkins and has published 24 peer-reviewed papers.</MudText>
+                                                                <MudText>Bio</MudText>
+                                                                <MudText Typo="Typo.body2">@CurrentStaff.Bio</MudText>
                                                             </MudCardContent>
                                                         </MudCard>
                                                     </MudTabPanel>

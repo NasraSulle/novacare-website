@@ -1,16 +1,9 @@
-﻿@* @page "/sectionTitle"
-
-<MudPopoverProvider />
-<MudDialogProvider />
-<MudSnackbarProvider /> *@
-
-<MudItem Style="display:flex; justify-content:flex-start; align-items:center;">
-    <MudIcon Icon="@($"{Icon}")" Size="Size.Medium" Class="mb-2" />
+﻿<MudItem Style="display:flex; justify-content:flex-start; align-items:center; color: var(--mud-palette-text-primary);">
+    <MudIcon Icon="@Icon" Color="Color.Inherit" Size="Size.Medium" Class="mb-2 mr-2" />
     <MudText Typo="Typo.h5" GutterBottom="true">@Title</MudText>
 </MudItem>
 
 @code {
     [Parameter] public string? Icon { get; set; }
     [Parameter] public string? Title { get; set; }
-
 }

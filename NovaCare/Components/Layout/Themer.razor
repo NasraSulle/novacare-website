@@ -1,17 +1,69 @@
 ﻿@rendermode InteractiveServer
+
+<MudThemeProvider Theme="_theme" @bind-IsDarkMode="DarkMode" />
 <MudPopoverProvider />
- <MudDialogProvider />
+<MudDialogProvider />
 <MudSnackbarProvider />
 
-<MudIconButton Icon="@(DarkMode ? Icons.Material.Filled.DarkMode : Icons.Material.Filled.WbSunny)" OnClick="ChangeTheme" />
+<style>
+    :root {
+        --vitals-bg: linear-gradient(0deg, rgba(22,35,104,1) 0%, rgba(63,81,181,1) 100%);
+        --vitals-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        --staff-card-bg: linear-gradient(to left, rgba(22,35,104,1) 0%, rgba(63,81,181,1) 100%);
+        --dialog-bg: rgba(246, 246, 246, 1);
+        --edit-staff-bg: linear-gradient(to left, #4e3ee0ff, rgba(78, 62, 224, 0.5));
+    }
 
+    @(DarkMode ? @"
+    :root {
+        --vitals-bg: linear-gradient(0deg, #0d1126 0%, #1a2342 100%);
+        --vitals-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        --staff-card-bg: linear-gradient(to left, #0d1126 0%, #1a2342 100%);
+        --dialog-bg: #1e1e2d;
+        --edit-staff-bg: linear-gradient(to left, #14103d, rgba(20, 16, 61, 0.5));
+    }
+    " : "")
+</style>
+
+
+
+<MudIconButton Icon="@(DarkMode ? Icons.Material.Filled.WbSunny : Icons.Material.Filled.DarkMode)"
+               Color="Color.Inherit"
+               OnClick="ChangeTheme" />
 
 @code {
     [Parameter] public bool DarkMode { get; set; }
-    [Parameter] public EventCallback<bool> OnChange { get; set; }
+    [Parameter] public EventCallback<bool> DarkModeChanged { get; set; }
 
-    public async Task ChangeTheme()
+    private readonly MudTheme _theme = new()
     {
-        await OnChange.InvokeAsync(!DarkMode);
+        PaletteLight = new PaletteLight
+        {
+            AppbarBackground = "#ffffff",
+            AppbarText = "#424242",
+            Background = "rgb(239, 241, 240)",
+            Surface = "#ffffff",
+            DrawerBackground = "#ffffff",
+            DrawerText = "#424242"
+        },
+        PaletteDark = new PaletteDark
+        {
+            AppbarBackground = "#1e1e2d",
+            AppbarText = "#e0e0e0",
+            Background = "#151521",
+            Surface = "#1e1e2d",
+            DrawerBackground = "#1e1e2d",
+            DrawerText = "#e0e0e0",
+            TextPrimary = "#e0e0e0",
+            TextSecondary = "#a0a0b0",
+            ActionDefault = "#adadb1",
+            Divider = "rgba(255,255,255,0.12)"
+        }
+    };
+
+    private async Task ChangeTheme()
+    {
+        DarkMode = !DarkMode;
+        await DarkModeChanged.InvokeAsync(DarkMode);
     }
 }

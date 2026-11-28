@@ -12,9 +12,9 @@
 @using NovaCare.Components.Pages.Configurations.WardConfig
 
 @rendermode InteractiveServer
-<MudPopoverProvider />
+@* <MudPopoverProvider />
 <MudDialogProvider />
-<MudSnackbarProvider />
+<MudSnackbarProvider /> *@
 
 <PageTitle>Configurations - NovaCare</PageTitle>
 
@@ -26,11 +26,12 @@
     </div>
 
     @* Main Elevated Card Container *@
-    <MudPaper Elevation="0" Class="pa-0 w-100" Style="background-color: rgba(246,246,246,1) !important;">
+        <MudPaper Elevation="0" Class="pa-0 surface-card animate-rise-in h-100">
+    @* <MudPaper Elevation="0" Class="pa-0 w-100" Style="background-color: rgba(246,246,246,1) !important;"> *@
         <MudTabs Elevation="0"
                  Rounded="false"
                  ApplyEffectsToContainer="true"
-                 TabHeaderClass="bg-secondary-subtle rounded-lg"
+                 TabHeaderClass="mud-tab-header-subtle rounded-lg"
                  SliderColor="Color.Error"
                  TabPanelsClass="pa-0">
             <MudTabPanel Text="Therapies" Icon="@Icons.Material.Outlined.Accessible" Style="text-transform: none; font-weight: 500;">

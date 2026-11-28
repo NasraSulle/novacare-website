@@ -24,7 +24,7 @@
                      Style="font-weight: 800; font-family: var(--mud-theme-font-family-display, inherit);">
                 NovaCare Medical Center
             </MudText>
-            <MudText Typo="Typo.caption" Class="text-muted">
+            <MudText Typo="Typo.caption" Style="color: var(--mud-palette-text-secondary);">
                 Last Synced: @DateTime.Now.ToString("MMM dd, yyyy HH:mm")
             </MudText>
         </div>
@@ -547,7 +547,7 @@
         <MudGrid Spacing="3">
             <!-- Staff of the Week Card -->
             <MudItem xs="12">
-                <MudPaper Elevation="3" Class="vitals-bridge staff-card pa-4">
+                <MudPaper Elevation="3" Class="staff-card pa-4">
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="12" sm="3" Class="d-flex justify-center">
                             @if (StaffOfTheWeek.StaffPhoto == null)

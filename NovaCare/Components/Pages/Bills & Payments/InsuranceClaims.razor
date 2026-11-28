@@ -168,7 +168,7 @@
 </MudGrid>
 
 <!-- ==================== ADJUDICATION MODAL ==================== -->
-<MudDialog @bind-Visible="showAdjudicateDialog">
+<MudDialog @bind-Visible="showAdjudicateDialog" Style="background-color: var(--dialog-bg) !important;">
     <DialogContent>
         <MudText Typo="Typo.h6" Class="mb-2">Adjudicate Claim: @selectedClaim?.ClaimNumber</MudText>
         <MudGrid Spacing="2">
@@ -346,10 +346,20 @@
         var fullBill = await paymentService.GetBillByIdAsync(claim.BillId);
         var reportDto = new ReportPreviewDto<BillItemDto>
         {
-            ReportType = $"NHIF / Insurance Claim Folio - {claim.ClaimNumber} ({claim.InsuranceProviderName}) | Patient: {claim.PatientFullName} | Card: {claim.MemberCardNumber} | Auth: {claim.AuthorizationNumber}",
+            //ReportType = $"NHIF / Insurance Claim Folio - {claim.ClaimNumber} ({claim.InsuranceProviderName}) | Patient: {claim.PatientFullName} | Card: {claim.MemberCardNumber} | Auth: {claim.AuthorizationNumber}",
             FromDate = fullBill.BillDate,
             ToDate = fullBill.BillDate,
-            Data = fullBill.BillItems.Where(i => i.IsInsuranceCovered).ToList()
+            Data = fullBill.BillItems.Where(i => i.IsInsuranceCovered).ToList(),
+            ClaimPacket = new ClaimDetailsPacket
+            {
+                InsuranceProvider = $"{claim.InsuranceProviderName}",
+                ClaimNumber = claim.ClaimNumber,
+                ClaimPatient = claim.PatientFullName,
+                ClaimPatientId = fullBill.Visit!.Patient!.PatientCode,
+                ClaimPatientVisitId = fullBill.VisitId,
+                PatientCard = claim.MemberCardNumber,
+                Auth = claim.AuthorizationNumber
+            }
         };
 
         var pdfBase64 = pdfExportService.GenerateStaffPreview<BillItemDto>(reportDto, CurrentUser);

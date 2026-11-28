@@ -12,7 +12,7 @@
                  Rounded="false"
                  Border="true"
                  ApplyEffectsToContainer="true"
-                 TabHeaderClass="bg-transparent"
+                 TabHeaderClass="mud-tab-header-subtle"
                  SliderColor="Color.Primary"
                  TabPanelsClass="p-0 pa-0 pa-sm-5">
             @foreach (var category in medicineCategories)
@@ -21,11 +21,12 @@
                 <MudTabPanel Text="@currentGenre"
                              Style="text-transform: none; font-weight: 500; justify-content: flex-start;"
                              OnClick="@(() => SelectGenre(currentGenre))">
-                    <MudPaper Elevation="0" Class="pa-0 w-100" Style="background-color: rgba(246,246,246,1) !important;">
+        <MudPaper Elevation="0" Class="pa-0 surface-card animate-rise-in h-100 w-100">
+                    @* <MudPaper Elevation="0" Class="pa-0 w-100" Style="background-color: rgba(246,246,246,1) !important;"> *@
                         <MudTabs Elevation="0"
                                  Rounded="true"
                                  ApplyEffectsToContainer="true"
-                                 TabHeaderClass="bg-primary-subtle  dense-tabs"
+                                 TabHeaderClass="mud-tab-header-subtle  dense-tabs"
                                  SliderColor="Color.Secondary"
                                  TabPanelsClass="pa-4"
                                  Centered="false">

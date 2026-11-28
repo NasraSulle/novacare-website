@@ -10,6 +10,15 @@
     text-transform: none !important;
 }
 
+.mud-typography {
+    color: var(--mud-palette-text-primary);
+}
+
+.mud-tab-header-subtle {
+    background-color: var(--mud-palette-background) !important;
+    border-bottom: 1px solid var(--mud-palette-divider);
+}
+
 .no-uppercase-tabs .mud-tab {
     text-transform: none !important;
 }
@@ -43,13 +52,6 @@
     font-size: 0.85rem !important;
 }
 
-
-    /* Faint white background for the currently active nav link */
-/*    .mud-nav-link.active {
-        background-color: rgba(255, 255, 255, 0.15) !important;
-        color: white !important;
-        font-weight: 500;
-    }*/
 
 .mud-navmenu.mud-navmenu-bordered .mud-nav-link.active:not(.mud-nav-link-disabled) {
     background-color: rgba(255, 255, 255, 0.15) !important;
@@ -113,16 +115,18 @@
     }
 }
 
+
 /* Vitals Bridge Container */
 .vitals-bridge {
     position: relative;
-    background: linear-gradient(0deg, rgba(22,35,104,1) 0%, rgba(63,81,181,1) 100%) !important;
-    /* border: 1px solid var(--mud-palette-lines-default); */
+    background: var(--vitals-bg) !important;
     border-radius: 5px;
     overflow: hidden;
     width: 100%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    box-shadow: var(--vitals-shadow);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
+
 
 .vitals-bridge__score {
     flex-direction: column;
@@ -371,19 +375,24 @@
 }
 
 .staff-card {
-    /*         background: linear-gradient(135deg, #3949ab 0%, #1a237e 100%) !important;
-        */
-
     color: white !important;
     position: relative;
-    background: linear-gradient(to left, rgba(22,35,104,1) 0%, rgba(63,81,181,1) 100%) !important;
-    /*background: linear-gradient(to right, rgba(63,81,181,1), rgba(0, 123, 255, 0)) !important;*/
-    /* border: 1px solid var(--mud-palette-lines-default); */
+    background: var(--staff-card-bg) !important;
     border-radius: 5px;
     overflow: hidden;
     width: 100%;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    box-shadow: var(--vitals-shadow);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
 }
+    .staff-card .mud-typography {
+        color: #ffffff !important;
+    }
+
+.edit-staff {
+    background: var(--edit-staff-bg) !important;
+    transition: background 0.3s ease;
+}
+
 
 .top-summary-avatar {
     color: white !important;

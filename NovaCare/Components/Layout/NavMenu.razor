@@ -3,7 +3,10 @@
 
 @inject NavigationManager NavigationManager
 
-<MudNavMenu Bordered="true"  Class="vitals-bridge mud-height-full pa-2 rounded-0" Rounded="true" Style="display: flex; flex-direction:column; justify-content: space-between; background-color:rgba(22,35,104,1);">
+<MudNavMenu Bordered="true"
+            Class="vitals-bridge mud-height-full pa-2 rounded-0"
+            Rounded="true"
+            Style="display: flex; flex-direction:column; justify-content: space-between;">
     <AuthorizeView>
         <Authorized>
             <MudItem>
@@ -36,31 +39,53 @@
             </MudItem>
 
             <MudItem>
-                <MudNavLink Href="Account/Manage" Class="ma-0 ps-0 pt-0" Match="NavLinkMatch.Prefix" Style="margin:0px !important; padding:0px !important;" IconColor="Color.Inherit">
-                    <MudItem Style="display: flex; align-items: flex-start;">
-                        <MudAvatar Size="Size.Small">
-                            @if (CurrentUser?.StaffPhoto == null)
-                            {
-                                <MudImage Src="Images/dp.png"></MudImage>
-                            }
-                            else
-                            {
-                                <MudImage ObjectFit="ObjectFit.Cover" Height="50" Width="50" Src="@( $"data:image/jpeg;base64,{Convert.ToBase64String(CurrentUser?.StaffPhoto)}" )" Alt="Profile Photo" Class="rounded-circle" />
-                            }
-                        </MudAvatar>
-                        <MudText Typo="Typo.body2" Class="ps-1">
-                            @($"{CurrentUser?.FisrtName} .{(string.IsNullOrEmpty(CurrentUser?.MiddleName) ? "" : $"{CurrentUser.MiddleName.ToUpper()[0]}")}. {CurrentUser?.LastName}".Trim())
-                        </MudText>
-                    </MudItem>
-                </MudNavLink>
+                <MudPaper Elevation="0"
+                          Class="pa-2 ma-1 rounded-1 text-white d-flex align-center justify-space-between"
+                          Style="background-color: rgba(255, 255, 255, 0.05); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.08);">
 
-                <form action="Account/Logout" method="post">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                    <button type="submit" class="mud-nav-link mud-ripple">
-                        <MudIcon Icon="@Icons.Material.Filled.Logout" Color="Color.Error" Class="mr-3"></MudIcon> Logout
-                    </button>
-                </form>
+                    @* Clickable Profile Section *@
+                    <a href="Account/Manage" class="text-decoration-none d-flex align-center flex-grow-1 cursor-pointer overflow-hidden" style="color: #ffffff;">
+
+                        <MudBadge Color="Color.Success" Overlap="true" Bordered="true" Dot="true" Class="mr-2">
+                            <MudAvatar Size="Size.Medium" Color="Color.Primary" Variant="Variant.Filled">
+                                @if (CurrentUser?.StaffPhoto == null)
+                                {
+                                    <MudImage Src="Images/dp.png" Alt="Default Profile" />
+                                }
+                                else
+                                {
+                                    <MudImage ObjectFit="ObjectFit.Cover"
+                                              Src="@($"data:image/jpeg;base64,{Convert.ToBase64String(CurrentUser.StaffPhoto)}")"
+                                              Alt="Profile Photo" />
+                                }
+                            </MudAvatar>
+                        </MudBadge>
+
+                        <MudStack Spacing="0" Class="overflow-hidden">
+                            <MudText Typo="Typo.caption" Class="text-truncate font-weight-bold" Style="line-height: 1.2; color: #ffffff;">
+                                @GetFormattedName()
+                            </MudText>
+                            <MudText Typo="Typo.caption" Class="text-truncate" Style="opacity: 0.75; line-height: 1.2; color: #ffffff;">
+                                @CurrentUser?.AdministrativeTitleName
+                            </MudText>
+                        </MudStack>
+                    </a>
+
+
+                    @* Logout Action *@
+                    <form action="Account/Logout" method="post" class="ml-2">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <MudTooltip Text="Logout" Placement="Placement.Top">
+                            <MudIconButton ButtonType="ButtonType.Submit"
+                                           Icon="@Icons.Material.Rounded.Logout"
+                                           Color="Color.Error"
+                                           Size="Size.Small"
+                                           AriaLabel="Logout" />
+                        </MudTooltip>
+                    </form>
+
+                </MudPaper>
             </MudItem>
         </Authorized>
     </AuthorizeView>
@@ -83,6 +108,17 @@
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
         StateHasChanged();
+    }
+
+    private string GetFormattedName()
+    {
+        if (CurrentUser == null) return string.Empty;
+
+        var middle = string.IsNullOrWhiteSpace(CurrentUser.MiddleName)
+            ? ""
+            : $" {CurrentUser.MiddleName.Trim()[0].ToString().ToUpper()}.";
+
+        return $"{CurrentUser.FisrtName}{middle} {CurrentUser.LastName}".Trim();
     }
 
     public void Dispose()

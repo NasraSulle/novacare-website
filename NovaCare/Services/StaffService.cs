@@ -152,6 +152,7 @@ namespace NovaCare.Services
                     LastName = staff.LastName,
                     IsSuspended = staff.IsSuspended,
                     StaffPhoto = staff.StaffPhoto,
+                    Bio = staff.Bio,
                     Email = staff.Email ?? string.Empty,
                     EmployeeId = staff.EmployeeId ?? string.Empty,
                     ClinicalTitleName = staff.StaffTitles!.Where(x => x.StaffTypeId == 2).Select(x => x.StaffTitleName).FirstOrDefault() ?? string.Empty,

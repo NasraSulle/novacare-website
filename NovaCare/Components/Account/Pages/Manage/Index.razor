@@ -10,43 +10,105 @@
 
 <PageTitle>Profile - NovaCare</PageTitle>
 
+<style>
+    .avatar-container .camera-overlay {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .avatar-container:hover .camera-overlay {
+        opacity: 1;
+        pointer-events: auto;
+    }
+</style>
+
 <div class="mb-4">
     <MudText Typo="Typo.h6" Style="font-weight: 600;">Profile Information</MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary">
+    <MudText Typo="Typo.body2" Class="text-muted">
         View your system username and update your primary contact phone number.
     </MudText>
 </div>
 
-<MudDivider Class="mb-4" />
+<MudDivider Class="" />
 
-<StatusMessage />
+<div class="mb-4">
+    <StatusMessage />
+</div>
 
-<EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post">
+<EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post" enctype="multipart/form-data">
     <DataAnnotationsValidator />
 
     <MudGrid Spacing="3">
-        <MudItem xs="12">
-            <MudStaticTextField Value="@username"
-                                Label="Username"
-                                Disabled="true"
-                                Variant="Variant.Outlined"
-                                Margin="Margin.Dense"
-                                Adornment="Adornment.Start"
-                                AdornmentIcon="@Icons.Material.Outlined.Badge"
-                                HelperText="Your login username cannot be changed." />
-        </MudItem>
-        <MudItem xs="12">
-            <MudStaticTextField For="@(() => Input.PhoneNumber)"
-                                @bind-Value="Input.PhoneNumber"
-                                Label="Phone Number"
-                                Variant="Variant.Outlined"
-                                Margin="Margin.Dense"
-                                Adornment="Adornment.Start"
-                                AdornmentIcon="@Icons.Material.Outlined.Phone"
-                                HelperText="Used for account recovery and clinical alerts."
-                                UserAttributes="@(new() { { "autocomplete", "tel-national" } })" />
-        </MudItem>
-        <MudItem xs="12" Class="d-flex justify-end mt-2">
+        <MudGrid>
+            <MudItem md="3" xs="12" Class="d-flex justify-content-center">
+                <div class="avatar-container position-relative rounded-circle overflow-hidden shadow-sm"
+                     style="width: 145px; height: 145px; border: 1px solid var(--mud-palette-surface); background-color: var(--mud-palette-background-grey);">
+
+                    <MudImage ObjectFit="ObjectFit.Cover"
+                              Height="145"
+                              Width="145"
+                              Src="@(existingPhotoBytes == null ? "Images/dp.png" : $"data:image/jpeg;base64,{Convert.ToBase64String(existingPhotoBytes)}")"
+                              Alt="Profile Photo" />
+
+                    @* Pure CSS Hover Overlay *@
+                    <div class="camera-overlay position-absolute d-flex align-center justify-center"
+                         style="inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);">
+                        <label for="photo-upload" style="cursor: pointer; margin: 0;">
+                            <MudTooltip Text="Change Photo">
+                                <MudIconButton HtmlTag="span"
+                                               Color="Color.Surface"
+                                               Variant="Variant.Filled"
+                                               Size="Size.Medium"
+                                               Icon="@Icons.Material.Rounded.PhotoCamera" />
+                            </MudTooltip>
+                        </label>
+                        <input id="photo-upload"
+                               type="file"
+                               name="Input.PhotoFile"
+                               accept="image/*"
+                               style="display: none;" />
+                    </div>
+                </div>
+            </MudItem>
+
+            <MudItem md="9" xs="12">
+                <MudGrid Spacing="3">
+                    <MudItem xs="6">
+                        <MudStaticTextField For="@(() => Input.PhoneNumber)"
+                                            @bind-Value="Input.PhoneNumber"
+                                            Label="Phone Number"
+                                            Variant="Variant.Outlined"
+                                            Margin="Margin.Dense"
+                                            Adornment="Adornment.Start"
+                                            AdornmentIcon="@Icons.Material.Outlined.Phone"
+                                            UserAttributes="@(new() { { "autocomplete", "tel-national" } })" />
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudStaticTextField For="@(() => Input.HomeAddress)"
+                                            @bind-Value="Input.HomeAddress"
+                                            Label="Home Address"
+                                            Variant="Variant.Outlined"
+                                            Margin="Margin.Dense"
+                                            Adornment="Adornment.Start"
+                                            AdornmentIcon="@Icons.Material.Outlined.EditLocation"
+                                            UserAttributes="@(new() { { "autocomplete", "street-address" } })" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStaticTextField For="@(() => Input.Bio)"
+                                            @bind-Value="Input.Bio"
+                                            Label="Biography"
+                                            Lines="5"
+                                            Variant="Variant.Outlined"
+                                            Margin="Margin.Dense"
+                                            Placeholder="Brief description of your professional background."
+                                            UserAttributes="@(new() { { "autocomplete", "off" } })" />
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
+        </MudGrid>
+
+        <MudItem xs="12" Class="d-flex justify-end">
             <MudStaticButton Variant="Variant.Filled"
                              Color="Color.Primary"
                              StartIcon="@Icons.Material.Filled.Save"
@@ -62,6 +124,7 @@
     private Staff? user;
     private string? username;
     private string? phoneNumber;
+    private byte[]? existingPhotoBytes;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -78,10 +141,15 @@
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
         }
+
         username = await UserManager.GetUserNameAsync(user);
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
 
         Input.PhoneNumber ??= phoneNumber;
+
+        existingPhotoBytes = user.StaffPhoto;
+        Input.Bio ??= user.Bio;
+        Input.HomeAddress ??= user.Address;
     }
 
     private async Task OnValidSubmitAsync()
@@ -102,6 +170,27 @@
             }
         }
 
+        // Handle uploaded image file
+        if (Input.PhotoFile is not null && Input.PhotoFile.Length > 0)
+        {
+            long maxFileSize = 1024 * 1024 * 3; // 3MB limit
+            if (Input.PhotoFile.Length > maxFileSize)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Photo must be under 3MB.", HttpContext);
+                return;
+            }
+
+            using var memoryStream = new MemoryStream();
+            await Input.PhotoFile.CopyToAsync(memoryStream);
+            byte[] fileBytes = memoryStream.ToArray();
+
+            user.StaffPhoto = fileBytes;
+        }
+
+        user.Bio = Input.Bio ?? string.Empty;
+        user.Address = Input.HomeAddress ?? string.Empty;
+        await UserManager.UpdateAsync(user);
+
         await SignInManager.RefreshSignInAsync(user);
         RedirectManager.RedirectToCurrentPageWithStatus("Your profile has been updated", HttpContext);
     }
@@ -111,5 +200,13 @@
         [Phone]
         [Display(Name = "Phone number")]
         public string? PhoneNumber { get; set; }
+
+        [Display(Name = "Bio")]
+        public string? Bio { get; set; }
+
+        [Display(Name = "Home address")]
+        public string? HomeAddress { get; set; }
+
+        public IFormFile? PhotoFile { get; set; }
     }
 }

@@ -8,7 +8,7 @@
 
 
 
-<MudDialog Style="background-color: rgba(246,246,246,1) !important;">
+<MudDialog Style="background-color: var(--dialog-bg) !important;">
     <TitleContent>
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
             @if (!string.IsNullOrEmpty(TitleIcon))
@@ -57,7 +57,7 @@
                 <MudPaper Elevation="0" Class="align-content-center bg-transparent">
                     <MudButton Variant="Variant.Outlined" OnClick="@(() => ConfirmAsync("condition"))" Size="Size.Small">Update Patient Condition</MudButton>
                     <MudButton Variant="Variant.Outlined" OnClick="@(() => ConfirmAsync("transfer"))" Size="Size.Small">Issue Transfer</MudButton>
-                    <MudDialog @bind-Visible="showTransferDialog" Options="_maxWidthAddReferralBox">
+                    <MudDialog @bind-Visible="showTransferDialog" Options="_maxWidthAddReferralBox" Style="background-color: var(--dialog-bg) !important;">
                         <DialogContent>
                             <MudGrid Spacing="1" Class="pa-0">
                                 <MudGrid Spacing="5" Justify="Justify.Center" Class="pa-0" Style="border:none;">
@@ -112,7 +112,7 @@
                         </DialogActions>
                     </MudDialog>
                     <MudButton Variant="Variant.Outlined" OnClick="@(() => ConfirmAsync("closure"))" Size="Size.Small">Complete Consultation</MudButton>
-                    <MudDialog @bind-Visible="showConditionDialog" Options="_maxWidthAddAllergyBox">
+                    <MudDialog @bind-Visible="showConditionDialog" Options="_maxWidthAddAllergyBox" Style="background-color: var(--dialog-bg) !important;">
                         <DialogContent>
                             <MudGrid Spacing="1" Class="pa-0">
                                 <MudGrid Spacing="5" Justify="Justify.Center" Class="pa-0" Style="border:none;">

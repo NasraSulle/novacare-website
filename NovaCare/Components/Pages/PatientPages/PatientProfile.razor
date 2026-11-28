@@ -6,7 +6,7 @@
 
 <!--PATIENT PROFILE DIALOG-->
 
-<MudDialog Style="background-color: rgba(246,246,246,1) !important;">
+<MudDialog Style="background-color: var(--dialog-bg) !important;">
     <TitleContent>
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
             @if (!string.IsNullOrEmpty(TitleIcon))
@@ -69,12 +69,12 @@
                     <MudItem md="8">
                         <MudGrid Spacing="1">
                             <MudItem md="12" Class="">
-                                    <MudPaper Elevation="0" Outlined="true" Class="overflow-hidden" Style="background-color: rgba(246,246,246,1) !important;">
+                                <MudPaper Elevation="0" Outlined="true" Class="overflow-hidden" Style="background-color: var(--mud-palette-background-gray);">
                                         <MudText Class="pa-3" Typo="Typo.subtitle2" Color="Color.Secondary"><MudIcon Icon="@Icons.Material.Outlined.History" /> Medical History</MudText>
                                         <MudTabs Elevation="0"
                                                  Rounded="false"
                                                  ApplyEffectsToContainer="true"
-                                                 TabHeaderClass="bg-secondary-subtle"
+                                                 TabHeaderClass="mud-tab-header-subtle"
                                                  SliderColor="Color.Error"
                                                  TabPanelsClass=""
                                                  Centered="false">
@@ -211,7 +211,7 @@
                                                     </MudListItem>
                                                 </MudItem>
                                             </MudGrid>
-                                            <MudDialog @bind-Visible="showAddAllergyDialog" Options="_maxWidthAddAllergyBox">
+                                            <MudDialog @bind-Visible="showAddAllergyDialog" Options="_maxWidthAddAllergyBox" Style="background-color: var(--dialog-bg) !important;">
                                                 <DialogContent>
                                                     <MudGrid Spacing="1" Class="pa-0">
                                                         <MudGrid Spacing="5" Justify="Justify.Center" Class="pa-0" Style="border:none;">
@@ -280,7 +280,7 @@
             </MudItem>
 
             <!--PERSONAL DETAILS DIALOG-->
-            <MudDialog @bind-Visible="isPersonalDetails"  Options="_maxWidthAddAllergyBox" Style="background-color: rgba(246,246,246,1) !important;">
+            <MudDialog @bind-Visible="isPersonalDetails" Options="_maxWidthAddAllergyBox" Style="background-color: var(--dialog-bg) !important;">
                 <TitleContent>
                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                         <MudGrid Justify="Justify.SpaceBetween">
@@ -401,7 +401,7 @@
             </MudDialog>
 
             <!--VISIT DIALOG-->
-            <MudDialog @bind-Visible="isVisitModal" Options="_maxWidthAddAllergyBox" Style="background-color: rgba(246,246,246,1) !important;">
+            <MudDialog @bind-Visible="isVisitModal" Options="_maxWidthAddAllergyBox" Style="background-color: var(--dialog-bg) !important;">
                 <TitleContent>
                     <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                         <MudGrid Justify="Justify.SpaceBetween">
