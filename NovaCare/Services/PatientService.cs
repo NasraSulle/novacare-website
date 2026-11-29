@@ -79,12 +79,10 @@ namespace NovaCare.Services
                                 DoctorId = c.DoctorId,
                                 StartDate = c.StartDate,
                                 FinishDate = c.FinishDate,
-                                IsReadyForService =
-                                                (c.BillItem != null && c.BillItem.Bill != null && c.BillItem.Bill.PaymentStatusId == 3)
-                                                ||
-                                                (c.BillItem != null && c.BillItem.Bill != null &&
-                                                 c.BillItem.Bill.PaymentModeId == 2 &&
-                                                 c.BillItem.Bill.PatientPaidAmount >= c.BillItem.Bill.TotalPatientAmount)
+                                IsReadyForService = c.BillItem != null && (
+                                        c.BillItem.PaymentStatusId == 3
+                                        || (c.BillItem.IsInsuranceCovered && c.BillItem.PatientPayableAmount == 0m)
+                                    )
                                 //DoctorName = c.Doctor != null ? c.Doctor.FullName : string.Empty,
                             }).ToList(),
 
@@ -92,34 +90,28 @@ namespace NovaCare.Services
                             LabTests = v.LabTests.Select(l => new LabTestDto
                             {
                                 Id = l.Id,
-                                IsReadyForService =
-                                                (l.BillItem != null && l.BillItem.Bill != null && l.BillItem.Bill.PaymentStatusId == 3)
-                                                ||
-                                                (l.BillItem != null && l.BillItem.Bill != null &&
-                                                 l.BillItem.Bill.PaymentModeId == 2 &&
-                                                 l.BillItem.Bill.PatientPaidAmount >= l.BillItem.Bill.TotalPatientAmount),
+                                IsReadyForService = l.BillItem != null && (
+                                        l.BillItem.PaymentStatusId == 3
+                                        || (l.BillItem.IsInsuranceCovered && l.BillItem.PatientPayableAmount == 0m)
+                                    )
                             }).ToList(),
                             // 6. Prescriptions
                             Prescriptions = v.Prescriptions.Select(p => new PrescriptionDto
                             {
                                 Id = p.Id,
-                                IsReadyForService =
-                                                (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatusId == 3)
-                                                ||
-                                                (p.BillItem != null && p.BillItem.Bill != null &&
-                                                 p.BillItem.Bill.PaymentModeId == 2 &&
-                                                 p.BillItem.Bill.PatientPaidAmount >= p.BillItem.Bill.TotalPatientAmount),
+                                IsReadyForService = p.BillItem != null && (
+                                    p.BillItem.PaymentStatusId == 3
+                                    || (p.BillItem.IsInsuranceCovered && p.BillItem.PatientPayableAmount == 0m)
+                                )
                             }).ToList(),
                             // 7. Treatments
                             Treatments = v.Treatments.Select(t => new TreatmentDto
                             {
                                 Id = t.Id,
-                                IsReadyForService =
-                                                (t.BillItem != null && t.BillItem.Bill != null && t.BillItem.Bill.PaymentStatusId == 3)
-                                                ||
-                                                (t.BillItem != null && t.BillItem.Bill != null &&
-                                                 t.BillItem.Bill.PaymentModeId == 2 &&
-                                                 t.BillItem.Bill.PatientPaidAmount >= t.BillItem.Bill.TotalPatientAmount),
+                                IsReadyForService = t.BillItem != null && (
+                                    t.BillItem.PaymentStatusId == 3
+                                    || (t.BillItem.IsInsuranceCovered && t.BillItem.PatientPayableAmount == 0m)
+                                )
                             }).ToList()
                         }).ToList()
                 })
@@ -460,9 +452,10 @@ namespace NovaCare.Services
                                 BillItemId = c.BillItemId,
                                 MedicalDepartmentName = c.MedicalDepartment != null ? c.MedicalDepartment.MedicalDepartmentName : string.Empty,
                                 RoomName = c.Room != null ? c.Room.RoomName : string.Empty,
-                                PaymentStatusName = (c.BillItem != null && c.BillItem.Bill != null && c.BillItem.Bill.PaymentStatus != null)
-                                    ? c.BillItem.Bill.PaymentStatus.PaymentStatusName
+                                PaymentStatusName = (c.BillItem != null && c.BillItem.PaymentStatus != null)
+                                    ? c.BillItem.PaymentStatus.PaymentStatusName
                                     : "Unbilled"
+
                             }).ToList(),
 
                             // 5. Lab Tests
@@ -481,10 +474,10 @@ namespace NovaCare.Services
                                 LabTestCost = l.LabTestCost,
                                 VisitId = l.VisitId,
                                 ConsultationId = l.ConsultationId,
-                                BillItemId = l.BillItemId,
-                                PaymentStatusName = (l.BillItem != null && l.BillItem.Bill != null && l.BillItem.Bill.PaymentStatus != null)
-                                    ? l.BillItem.Bill.PaymentStatus.PaymentStatusName
+                                PaymentStatusName = (l.BillItem != null && l.BillItem.PaymentStatus != null)
+                                    ? l.BillItem.PaymentStatus.PaymentStatusName
                                     : "Unbilled"
+
                             }).ToList(),
 
                             // 6. Prescriptions
@@ -502,9 +495,10 @@ namespace NovaCare.Services
                                 DoctorId = p.DoctorId,
                                 BillItemId = p.BillItemId,
                                 MedicineName = p.Medicine != null ? p.Medicine.MedicineName : string.Empty,
-                                PaymentStatusName = (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatus != null)
-                                    ? p.BillItem.Bill.PaymentStatus.PaymentStatusName
+                                PaymentStatusName = (p.BillItem != null && p.BillItem.PaymentStatus != null)
+                                    ? p.BillItem.PaymentStatus.PaymentStatusName
                                     : "Unbilled"
+
                             }).ToList(),
 
                             // 7. Treatments
@@ -533,9 +527,10 @@ namespace NovaCare.Services
                                 MedicalDeptName = t.MedicalDepartment != null ? t.MedicalDepartment.MedicalDepartmentName : string.Empty,
                                 WardName = t.Ward != null ? t.Ward.WardName : string.Empty,
                                 RoomName = t.Room != null ? t.Room.RoomName : string.Empty,
-                                PaymentStatusName = (t.BillItem != null && t.BillItem.Bill != null && t.BillItem.Bill.PaymentStatus != null)
-                                    ? t.BillItem.Bill.PaymentStatus.PaymentStatusName
+                                PaymentStatusName = (t.BillItem != null && t.BillItem.PaymentStatus != null)
+                                    ? t.BillItem.PaymentStatus.PaymentStatusName
                                     : "Unbilled"
+
                             }).ToList()
                         }).ToList()
                 })
@@ -760,7 +755,7 @@ namespace NovaCare.Services
                         RoomName = c.Room != null ? c.Room.RoomName : string.Empty,
                         //DoctorName = c.Doctor != null ? c.Doctor.FullName : string.Empty,
                         PaymentStatusName = (c.BillItem != null && c.BillItem.Bill != null && c.BillItem.Bill.PaymentStatus != null)
-                            ? c.BillItem.Bill.PaymentStatus.PaymentStatusName
+                            ? c.BillItem.PaymentStatus.PaymentStatusName
                             : "Unbilled"
                     }).ToList(),
 
@@ -782,7 +777,7 @@ namespace NovaCare.Services
                         ConsultationId = l.ConsultationId,
                         BillItemId = l.BillItemId,
                         PaymentStatusName = (l.BillItem != null && l.BillItem.Bill != null && l.BillItem.Bill.PaymentStatus != null)
-                            ? l.BillItem.Bill.PaymentStatus.PaymentStatusName
+                            ? l.BillItem.PaymentStatus.PaymentStatusName
                             : "Unbilled"
                     }).ToList(),
 
@@ -803,7 +798,7 @@ namespace NovaCare.Services
                         MedicineName = p.Medicine != null ? p.Medicine.MedicineName : string.Empty,
                         //DoctorName = p.Doctor != null ? p.Doctor.FullName : string.Empty,
                         PaymentStatusName = (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatus != null)
-                            ? p.BillItem.Bill.PaymentStatus.PaymentStatusName
+                            ? p.BillItem.PaymentStatus.PaymentStatusName
                             : "Unbilled"
                     }).ToList(),
 
@@ -835,7 +830,7 @@ namespace NovaCare.Services
                         //DoctorName = t.Doctor != null ? t.Doctor.FullName : string.Empty,
                         RoomName = t.Room != null ? t.Room.RoomName : string.Empty,
                         PaymentStatusName = (t.BillItem != null && t.BillItem.Bill != null && t.BillItem.Bill.PaymentStatus != null)
-                            ? t.BillItem.Bill.PaymentStatus.PaymentStatusName
+                            ? t.BillItem.PaymentStatus.PaymentStatusName
                             : "Unbilled"
                     }).ToList()
                 })
@@ -1338,14 +1333,13 @@ namespace NovaCare.Services
                     VisitTypeName = consDto.Visit != null && consDto.Visit.VisitType != null ? consDto.Visit.VisitType.TypeName : string.Empty,
                     RoomName = consDto.Room != null ? consDto.Room.RoomName : string.Empty,
                     PaymentStatusName = (consDto.BillItem != null && consDto.BillItem.Bill != null && consDto.BillItem.Bill.PaymentStatus != null)
-                        ? consDto.BillItem.Bill.PaymentStatus.PaymentStatusName
+                        ? consDto.BillItem.PaymentStatus.PaymentStatusName
                         : "Unpaid",
-                    IsReadyForService =
-                        (consDto.BillItem != null && consDto.BillItem.Bill != null && consDto.BillItem.Bill.PaymentStatusId == 3)
-                        ||
-                        (consDto.BillItem != null && consDto.BillItem.Bill != null &&
-                         consDto.BillItem.Bill.PaymentModeId == 2 &&
-                         consDto.BillItem.Bill.PatientPaidAmount >= consDto.BillItem.Bill.TotalPatientAmount)
+                    IsReadyForService = consDto.BillItem != null && (
+                        consDto.BillItem.PaymentStatusId == 3
+                        || (consDto.BillItem.IsInsuranceCovered && consDto.BillItem.PatientPayableAmount == 0m)
+                    )
+
                 })
                 .ToListAsync();
 
@@ -1570,12 +1564,11 @@ namespace NovaCare.Services
                     ConsultationId = p.ConsultationId,
                     Notes = p.Notes,
                     MedicineName = p.Medicine != null ? p.Medicine.MedicineName : string.Empty,
-                    IsReadyForService =
-                            (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatusId == 3)
-                            ||
-                            (p.BillItem != null && p.BillItem.Bill != null &&
-                             p.BillItem.Bill.PaymentModeId == 2 &&
-                             p.BillItem.Bill.PatientPaidAmount >= p.BillItem.Bill.TotalPatientAmount)
+                    IsReadyForService = p.BillItem != null && (
+                        p.BillItem.PaymentStatusId == 3
+                        || (p.BillItem.IsInsuranceCovered && p.BillItem.PatientPayableAmount == 0m)
+                    )
+
                 })
                 .ToListAsync();
 
@@ -1599,12 +1592,11 @@ namespace NovaCare.Services
                     ConsultationId = p.ConsultationId,
                     DiseaseName = p.DiseaseName,
                     TestResult = p.TestResult,
-                    IsReadyForService =
-                            (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatusId == 3)
-                            ||
-                            (p.BillItem != null && p.BillItem.Bill != null &&
-                             p.BillItem.Bill.PaymentModeId == 2 &&
-                             p.BillItem.Bill.PatientPaidAmount >= p.BillItem.Bill.TotalPatientAmount)
+                    IsReadyForService = p.BillItem != null && (
+                        p.BillItem.PaymentStatusId == 3
+                        || (p.BillItem.IsInsuranceCovered && p.BillItem.PatientPayableAmount == 0m)
+                    )
+
                 })
                 .ToListAsync();
 
@@ -1630,12 +1622,11 @@ namespace NovaCare.Services
                     TreatmentTypeName = p.TreatmentType != null ? p.TreatmentType.TreatmentTypeName : string.Empty,
                     SurgeryName = p.Surgery != null ? p.Surgery.SurgeryName : string.Empty,
                     TherapyName = p.Therapy != null ? p.Therapy.TherapyName : string.Empty,
-                    IsReadyForService =
-                            (p.BillItem != null && p.BillItem.Bill != null && p.BillItem.Bill.PaymentStatusId == 3)
-                            ||
-                            (p.BillItem != null && p.BillItem.Bill != null &&
-                             p.BillItem.Bill.PaymentModeId == 2 &&
-                             p.BillItem.Bill.PatientPaidAmount >= p.BillItem.Bill.TotalPatientAmount)
+                    IsReadyForService = p.BillItem != null && (
+                        p.BillItem.PaymentStatusId == 3
+                        || (p.BillItem.IsInsuranceCovered && p.BillItem.PatientPayableAmount == 0m)
+                    )
+
                 })
                 .ToListAsync();
 

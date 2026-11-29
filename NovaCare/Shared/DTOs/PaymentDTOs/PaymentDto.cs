@@ -52,5 +52,8 @@ namespace NovaCare.Shared.DTOs.PaymentDTOs
         public string BillNumber { get; set; } = string.Empty;
         public string BillTypeName { get; set; } = string.Empty;
         public decimal ConfirmedAmount { get; set; } = 0m;
+
+        public List<int> SelectedBillItemIds { get; set; } = new();
+
     }
 }

@@ -28,10 +28,10 @@
                                             <MudPaper Class="pa-3 ma-2" Outlined="true">
                                                 <MudGrid Spacing="1">
                                                     <MudItem md="12" sm="12">
-                                                        @* <MudText Typo="Typo.subtitle2"> *@
                                                         <MudText Typo="Typo.subtitle2"
                                                                  Style="background: linear-gradient(to right, #4e3ee0ff, rgba(0, 123, 255, 0));" Class="p-2 text-white">
-                                                            Patient & Bill Details</MudText>
+                                                            Patient & Bill Details
+                                                        </MudText>
                                                     </MudItem>
 
                                                     @if (CurrentBill.Id > 0)
@@ -100,15 +100,27 @@
                                                                 @foreach (var row in billItemsToInvoice)
                                                                 {
                                                                     <tr>
+                                                                        <td>
+                                                                            <MudCheckBox @bind-Value="row.IsSelectedForPayment"
+                                                                                         @bind-Value:after="RecalculateSelectedPaymentAmount"
+                                                                                         Disabled="@(row.PaymentStatusId == 3)"
+                                                                                         Color="Color.Success"
+                                                                                         Dense="true" />
+                                                                        </td>
                                                                         <td>@($"{row.SourceType} : {row.ItemName}")</td>
                                                                         <td>@row.UnitPrice.ToString("N2")</td>
                                                                         <td>@row.Quantity</td>
                                                                         <td class="text-success">@row.InsuranceCoveredAmount.ToString("N2") (@row.InsuranceCoveragePercent.ToString("0")%)</td>
                                                                         <td class="fw-bold">@row.PatientPayableAmount.ToString("N2")</td>
                                                                         <td>
-                                                                            @if (!((CurrentBill.PaymentStatusId == 3) && (CurrentBill.PaymentModeId == 1)))
+                                                                            <MudChip T="string" Size="Size.Small" Color="@(row.PaymentStatusId == 3 ? Color.Success : Color.Warning)" Variant="Variant.Text">
+                                                                                @(row.PaymentStatusId == 3 ? "Paid" : "Unpaid")
+                                                                            </MudChip>
+                                                                        </td>
+                                                                        <td>
+                                                                            @if (row.PaymentStatusId != 3)
                                                                             {
-                                                                                <MudIconButton OnClick="@(() => RemoveItemFromBill(row))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                                                                                <MudIconButton OnClick="@(() => RemoveItemFromBill(row))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Size="Size.Small" />
                                                                             }
                                                                         </td>
                                                                     </tr>
@@ -116,10 +128,10 @@
                                                             </tbody>
                                                             <tfoot class="sticky-bottom bg-white">
                                                                 <tr style="background-color: rgba(63,81,181,0.08);">
-                                                                    <th class="fw-bold text-end" colspan="3">Total </th>
+                                                                    <th class="fw-bold text-end" colspan="4">Selected / Total</th>
                                                                     <th class="fw-bold text-success">@billItemsToInvoice.Sum(bi => bi.InsuranceCoveredAmount).ToString("N2")</th>
-                                                                    <th class="fw-bold">@billItemsToInvoice.Sum(bi => bi.PatientPayableAmount).ToString("N2")</th>
-                                                                    <th></th>
+                                                                    <th class="fw-bold">@billItemsToInvoice.Where(bi => bi.IsSelectedForPayment && bi.PaymentStatusId != 3).Sum(bi => bi.PatientPayableAmount).ToString("N2")</th>
+                                                                    <th colspan="2"></th>
                                                                 </tr>
                                                             </tfoot>
                                                         </MudSimpleTable>
@@ -129,6 +141,7 @@
                                         </MudItem>
                                     </MudGrid>
                                 </MudItem>
+
                                 <!-- RIGHT SIDEBAR: LIVE SPLIT SUMMARY & PAYMENT PLAN -->
                                 <MudItem md="3" xs="12">
                                     <MudGrid Spacing="1">
@@ -187,11 +200,14 @@
                                 <MudPaper Class="pa-3 ma-2" Outlined="true">
                                     <MudSimpleTable Hover="true" Dense="true">
                                         <thead>
-                                            <tr><th colspan="2" class="px-0">
-                                                <MudText Typo="Typo.subtitle2"
-                                                     Style="background: linear-gradient(to right, green, rgba(0, 123, 255, 0));" Class="p-2 text-white">
-                                                     @* Style="background: linear-gradient(to right, #4e3ee0ff, rgba(0, 123, 255, 0));" Class="p-2 text-white"> *@
-                                                Balance Breakdown</MudText></th></tr>
+                                            <tr>
+                                                <th colspan="2" class="px-0">
+                                                    <MudText Typo="Typo.subtitle2"
+                                                             Style="background: linear-gradient(to right, green, rgba(0, 123, 255, 0));" Class="p-2 text-white">
+                                                        Balance Breakdown
+                                                    </MudText>
+                                                </th>
+                                            </tr>
                                         </thead>
                                         <tbody>
                                             <tr><td>Total Invoice Amount</td><td class="text-end">@CurrentBill.TotalAmount.ToString("N2")</td></tr>
@@ -219,6 +235,7 @@
                                     }
                                 </MudPaper>
                             </MudItem>
+
                             @if (CurrentBill.PatientBalanceDue > 0 || CurrentBill.PaymentModeId != 2)
                             {
                                 <MudItem md="12" xs="12">
@@ -376,18 +393,6 @@
                                                 <MudField Margin="Margin.Dense" Label="Claimable Amount" Variant="Variant.Outlined">@CurrentBill.TotalInsuranceAmount.ToString("N2")</MudField>
                                             </MudItem>
                                             <MudItem md="4" sm="12" Class="text-end">
-                                                @* @if (CurrentClaim == null)
-                                                {
-                                                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" Disabled="@isBusy" OnClick="SubmitInsuranceClaimAsync">
-                                                        Submit Insurance Claim
-                                                    </MudButton>
-                                                }
-                                                else
-                                                {
-                                                    <MudChip T="string" Color="Color.Success" Icon="@Icons.Material.Filled.CheckCircle">
-                                                        @($"Submitted: {CurrentClaim.ClaimNumber} ({CurrentClaim.Status})")
-                                                    </MudChip>
-                                                } *@
                                                 @if (CurrentClaim == null || CurrentClaim.Status == ClaimStatus.Draft)
                                                 {
                                                     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save"
@@ -405,7 +410,6 @@
                                                         @($"{CurrentClaim.ClaimNumber} ({CurrentClaim.Status})")
                                                     </MudChip>
                                                 }
-
                                             </MudItem>
                                         </MudGrid>
                                     </MudPaper>
@@ -415,50 +419,48 @@
                     </MudContainer>
                 </MudStack>
             </MudStep>
-            
-            <!-- ==================== STEP 3: RECEIPT & VISIT COMPLITION ==================== -->
+
+            <!-- ==================== STEP 3: RECEIPT & VISIT COMPLETION ==================== -->
             <MudStep Title="Closing">
                 <MudStack Spacing="0">
                     <MudContainer MaxWidth="MaxWidth.False" Class="flex-grow-1 pa-2">
                         <EditForm Model="CurrentBill" method="post" OnValidSubmit="SaveBillAsync" FormName="newbill">
                             <MudGrid Spacing="1">
                                 <MudItem md="4" xs="12">
-
+                                    <!-- Closing Disclaimer -->
                                     <MudItem md="12" xs="12">
                                         <MudPaper Class="pa-3 ma-2" Outlined="true">
                                             <MudGrid Spacing="1">
                                                 <MudItem md="12" sm="12">
                                                     <MudText Typo="Typo.subtitle2"
-                                                        Style="background: linear-gradient(to right, red, rgba(0, 123, 255, 0));" Class="p-2 text-white">
-
-                                                        Closing Disclaimer</MudText>
+                                                             Style="background: linear-gradient(to right, red, rgba(0, 123, 255, 0));" Class="p-2 text-white">
+                                                        Closing Disclaimer
+                                                    </MudText>
                                                 </MudItem>
 
                                                 <MudItem md="12" sm="12">
                                                     <MudGrid Spacing="1">
-                                                        <MudItem md="12" sm="12">
-                                                            <MudItem md="12" sm="12" Class="d-flex flex-column mb-5">
-                                                                <MudText Typo="Typo.caption">@($"Patient: {CurrentBill.PatientFullName}")</MudText>
-                                                                <MudText Typo="Typo.caption">@($"Invoice No: {CurrentBill.BillNumber}")</MudText>
-                                                                <MudText Typo="Typo.caption">@($"Visit ID: #{CurrentBill.VisitId}")</MudText>
-                                                                <MudText Typo="Typo.caption" Color="@(CurrentBill.PatientBalanceDue > 0 ? Color.Error : Color.Success)">
-                                                                    @if (CurrentBill.PatientBalanceDue > 0)
-                                                                    {
-                                                                        @($"Note: Patient still owes {CurrentBill.PatientBalanceDue:N2}. Collect balance before completing visit.")
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        @("Note: Patient balance is cleared. Cashier can complete this visit upon request.")
-                                                                    }
-                                                                </MudText>
-                                                            </MudItem>
-
+                                                        <MudItem md="12" sm="12" Class="d-flex flex-column mb-3">
+                                                            <MudText Typo="Typo.caption">@($"Patient: {CurrentBill.PatientFullName}")</MudText>
+                                                            <MudText Typo="Typo.caption">@($"Invoice No: {CurrentBill.BillNumber}")</MudText>
+                                                            <MudText Typo="Typo.caption">@($"Visit ID: #{CurrentBill.VisitId}")</MudText>
+                                                            <MudText Typo="Typo.caption" Color="@(CurrentBill.PatientBalanceDue > 0 ? Color.Error : Color.Success)">
+                                                                @if (CurrentBill.PatientBalanceDue > 0)
+                                                                {
+                                                                    @($"Note: Patient still owes {CurrentBill.PatientBalanceDue:N2}. Collect balance before completing visit.")
+                                                                }
+                                                                else
+                                                                {
+                                                                    @("Note: Patient balance is cleared. Cashier can complete this visit upon request.")
+                                                                }
+                                                            </MudText>
                                                         </MudItem>
-                                                        <MudItem md="12" sm="12" Class="mt-5">
+
+                                                        <MudItem md="12" sm="12">
                                                             <MudItem md="12" xs="12" Class="vitals-bridge animate-rise-in">
                                                                 <MudGrid Spacing="1" Class="pa-3" Style="position: relative; z-index: 2;">
                                                                     <MudItem xs="12" md="12">
-                                                                        <MudText Typo="Typo.body2" Class="text-white text-opacity-75 mb-3" Style="line-height: 1.55;">
+                                                                        <MudText Typo="Typo.body2" Class="text-white text-opacity-75 mb-2" Style="line-height: 1.55;">
                                                                             <em>
                                                                                 Dear Cashier always keep in mind that visits with unpaid bills are to be cleared by customer to be completed by the cashier
                                                                             </em>
@@ -467,128 +469,164 @@
                                                                 </MudGrid>
                                                             </MudItem>
                                                         </MudItem>
+
                                                         <MudItem md="12" sm="12" Class="d-flex justify-content-end align-items-center">
                                                             <MudButton Variant="Variant.Filled" Color="Color.Success" Disabled="CurrentBill.PatientBalanceDue > 0" Size="Size.Small" StartIcon="@Icons.Material.Outlined.FollowTheSigns">Complete Visit</MudButton>
-                                                            @* <MudIconButton Size="Size.Medium" Color="Color.Primary" Icon="@Icons.Material.Outlined.Print" title="Preview Claim Pdf" />
-                                                            <MudIconButton Size="Size.Medium" Color="Color.Primary" Icon="@Icons.Material.Outlined.Email" title="Send via email" /> *@
                                                         </MudItem>
                                                     </MudGrid>
                                                 </MudItem>
                                             </MudGrid>
                                         </MudPaper>
                                     </MudItem>
+
+                                    <!-- Recorded Payments List (Click to Preview Receipt) -->
+                                    <MudItem md="12" xs="12">
+                                        <MudPaper Class="pa-3 ma-2" Outlined="true">
+                                            <MudText Typo="Typo.subtitle2" Class="mb-2">Recorded Payments (@CurrentBill.Payments.Count)</MudText>
+                                            @if (CurrentBill.Payments.Any())
+                                            {
+                                                <MudList T="PaymentDto" Dense="true">
+                                                    @foreach (var pay in CurrentBill.Payments.OrderByDescending(p => p.Id))
+                                                    {
+                                                        bool isSelected = SelectedReceiptPayment?.Id == pay.Id;
+                                                        <MudListItem T="PaymentDto"
+                                                                     OnClick="@(() => SelectReceiptPayment(pay))"
+                                                                     Style="@(isSelected ? "background-color: rgba(63,81,181,0.12); border-left: 3px solid var(--mud-palette-primary); cursor: pointer;" : "cursor: pointer;")">
+                                                            <div class="d-flex justify-space-between align-center w-100">
+                                                                <div>
+                                                                    <MudText Typo="Typo.caption" Class="fw-bold d-block">
+                                                                        Receipt #@pay.Id.ToString("D6") • @pay.PayTypeName
+                                                                    </MudText>
+                                                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                                        @pay.PaymentDate.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                                                                    </MudText>
+                                                                </div>
+                                                                <MudChip T="string" Size="Size.Small" Color="@(isSelected ? Color.Primary : Color.Success)" Variant="Variant.Outlined">
+                                                                    @pay.Amount.ToString("N2")
+                                                                </MudChip>
+                                                            </div>
+                                                        </MudListItem>
+                                                    }
+                                                </MudList>
+                                            }
+                                            else
+                                            {
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">No payments recorded yet.</MudText>
+                                            }
+                                        </MudPaper>
+                                    </MudItem>
                                 </MudItem>
+
                                 <MudItem md="8" xs="12" Class="border-0 pa-3">
-                                    <!--recept-->
+                                    <!-- Receipt Preview -->
                                     <MudGrid>
                                         <MudItem md="12" xs="12" Class="d-flex justify-content-between">
-                                            <MudText>Receipt</MudText>
+                                            <MudText>
+                                                Receipt @(SelectedReceiptPayment != null ? $"(#{SelectedReceiptPayment.Id:D6})" : "")
+                                            </MudText>
                                             <div class="d-flex">
-                                                <MudIconButton Disabled="!CurrentBill.Payments.Any()" OnClick="@(() => PrintReceiptAsync("thermal"))" Size="Size.Small" Color="Color.Warning" Icon="@Icons.Material.Outlined.ReceiptLong" title="print 80mm receiptf" />
-                                                <MudIconButton Disabled="!CurrentBill.Payments.Any()" OnClick="@(() => PrintReceiptAsync("a4"))" Size="Size.Small" Color="Color.Primary" Icon="@Icons.Material.Outlined.Print" title="print A4 receiptf" />
+                                                <MudIconButton Disabled="@(SelectedReceiptPayment == null)" OnClick="@(() => PrintReceiptAsync("thermal"))" Size="Size.Small" Color="Color.Warning" Icon="@Icons.Material.Outlined.ReceiptLong" title="Print 80mm receipt" />
+                                                <MudIconButton Disabled="@(SelectedReceiptPayment == null)" OnClick="@(() => PrintReceiptAsync("a4"))" Size="Size.Small" Color="Color.Primary" Icon="@Icons.Material.Outlined.Print" title="Print A4 receipt" />
                                             </div>
                                         </MudItem>
-                                        <MudItem md="12" xs="12" Class="pt-0" Style="">
+
+                                        <MudItem md="12" xs="12" Class="pt-0">
                                             <MudPaper Elevation="0">
                                                 <div class="d-flex justify-center pa-2 bg-dark" style="height: 460px;">
-                                                    @if(CurrentBill.Payments.Any())
+                                                    @if (SelectedReceiptPayment != null)
                                                     {
-                                                    <!-- Thermal Receipt Paper Container (80mm standard width ~350px) -->
-                                                    <MudPaper id="printable-receipt" Elevation="3" Class="thermal-receipt pa-5 position-relative overflow-x-auto">
+                                                        <!-- Thermal Receipt Paper Container (80mm standard width ~350px) -->
+                                                        <MudPaper id="printable-receipt" Elevation="3" Class="thermal-receipt pa-5 position-relative overflow-x-auto">
 
-                                                        <!-- Receipt & Bill Numbers (Top Row) -->
-                                                        <div class="d-flex justify-space-between align-center mb-2">
-                                                            @if (!string.IsNullOrWhiteSpace(CurrentBill.BillNumber))
-                                                            {
-                                                                <MudText Typo="Typo.caption" Class="text-muted">Bill: @CurrentBill.BillNumber</MudText>
-                                                            }
-                                                            else
-                                                            {
-                                                                <span></span>
-                                                            }
-                                                            <MudText Typo="Typo.caption" Class="font-weight-bold">
-                                                                Receipt No. @CurrentBill.Payments.FirstOrDefault(p => p.PaymentStatusName == "Paid").Id
-                                                            </MudText>
-                                                        </div>
-
-                                                        <!-- Hospital Header (Loaded from appsettings.json) -->
-                                                        <div class="text-center mb-3">
-                                                            <MudImage Src="@Hospital.LogoPath" Height="85" Class="mb-1" />
-
-                                                            <MudText Typo="Typo.subtitle1" Class="font-weight-bold text-uppercase" Style="letter-spacing: 0.5px;">
-                                                                @Hospital.Name
-                                                            </MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block font-italic text-muted mb-1">
-                                                                @Hospital.Tagline
-                                                            </MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block">@Hospital.AddressLine1</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block">@Hospital.AddressLine2</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block">
-                                                                Tel: @Hospital.Phone | Emergency: @Hospital.EmergencyPhone
-                                                            </MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block">Email: @Hospital.Email</MudText>
-                                                        </div>
-
-                                                        <MudDivider Class="my-2 border-dashed" />
-
-                                                        <!-- Patient Info Header Row -->
-                                                        <div class="d-flex justify-space-between align-center my-2">
-                                                            <MudText Typo="Typo.caption" Class="font-weight-bold">Patient Info</MudText>
-                                                            <MudText Typo="Typo.caption">Printed: @PrintDate.ToString("yyyy-MM-dd HH:mm:ss")</MudText>
-                                                        </div>
-
-                                                        <!-- Patient Details -->
-                                                        <div class="patient-details mb-3">
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>Name:</strong> @CurrentBill.PatientFullName</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>MRNo:</strong> @CurrentBill.Visit.Patient.PatientCode</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>Address:</strong> @CurrentBill.Visit.Patient.HomeAddress</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>Phone:</strong> @CurrentBill.Visit.Patient.PhoneNumber</MudText>
-                                                            @* <MudText Typo="Typo.caption" Class="d-block"><strong>Clinic:</strong> @Clinic</MudText>
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>Doctor:</strong> @DoctorName</MudText> *@
-                                                            <MudText Typo="Typo.caption" Class="d-block"><strong>Paid Date:</strong> @CurrentBill.Visit.VisitDate.ToString("yyyy-MM-dd HH:mm:ss")</MudText>
-                                                        </div>
-
-                                                        <!-- Bordered Itemized Table -->
-                                                        <table class="receipt-table mb-3">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th style="width: 12%;">S/N</th>
-                                                                    <th style="width: 48%;">Item</th>
-                                                                    <th style="width: 12%; text-align: center;">Qty</th>
-                                                                    <th style="width: 28%; text-align: right;">Sub Total</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                @for (int i = 0; i < Items.Count; i++)
+                                                            <!-- Receipt & Bill Numbers (Top Row) -->
+                                                            <div class="d-flex justify-space-between align-center mb-2">
+                                                                @if (!string.IsNullOrWhiteSpace(CurrentBill.BillNumber))
                                                                 {
-                                                                    var item = Items[i];
-                                                                    <tr>
-                                                                        <td>@(i + 1)</td>
-                                                                        <td>@item.Description</td>
-                                                                        <td style="text-align: center;">@item.Qty</td>
-                                                                        <td style="text-align: right;">@item.SubTotal.ToString("N2") Tsh</td>
-                                                                    </tr>
+                                                                    <MudText Typo="Typo.caption" Class="text-muted">Bill: @CurrentBill.BillNumber</MudText>
                                                                 }
-                                                                <tr class="total-row">
-                                                                    <td></td>
-                                                                    <td class="font-weight-bold">Total</td>
-                                                                    <td></td>
-                                                                    <td style="text-align: right;" class="font-weight-bold">
-                                                                        @Items.Sum(x => x.SubTotal).ToString("N2") Tsh
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
+                                                                else
+                                                                {
+                                                                    <span></span>
+                                                                }
+                                                                <MudText Typo="Typo.caption" Class="font-weight-bold">
+                                                                    Receipt No. @SelectedReceiptPayment.Id.ToString("D6")
+                                                                </MudText>
+                                                            </div>
 
-                                                        <!-- Payment Method & Reference Summary -->
-                                                        @if (CurrentPayment != null)
-                                                        {
+                                                            <!-- Hospital Header (Loaded from appsettings.json) -->
+                                                            <div class="text-center mb-3">
+                                                                <MudImage Src="@Hospital.LogoPath" Height="85" Class="mb-1" />
+
+                                                                <MudText Typo="Typo.subtitle1" Class="font-weight-bold text-uppercase" Style="letter-spacing: 0.5px;">
+                                                                    @Hospital.Name
+                                                                </MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block font-italic text-muted mb-1">
+                                                                    @Hospital.Tagline
+                                                                </MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block">@Hospital.AddressLine1</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block">@Hospital.AddressLine2</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block">
+                                                                    Tel: @Hospital.Phone | Emergency: @Hospital.EmergencyPhone
+                                                                </MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block">Email: @Hospital.Email</MudText>
+                                                            </div>
+
+                                                            <MudDivider Class="my-2 border-dashed" />
+
+                                                            <!-- Patient Info Header Row -->
+                                                            <div class="d-flex justify-space-between align-center my-2">
+                                                                <MudText Typo="Typo.caption" Class="font-weight-bold">Patient Info</MudText>
+                                                                <MudText Typo="Typo.caption">Printed: @PrintDate.ToString("yyyy-MM-dd HH:mm:ss")</MudText>
+                                                            </div>
+
+                                                            <!-- Patient Details -->
+                                                            <div class="patient-details mb-3">
+                                                                <MudText Typo="Typo.caption" Class="d-block"><strong>Name:</strong> @CurrentBill.PatientFullName</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block"><strong>MRNo:</strong> @CurrentBill.Visit?.Patient?.PatientCode</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block"><strong>Address:</strong> @CurrentBill.Visit?.Patient?.HomeAddress</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block"><strong>Phone:</strong> @CurrentBill.Visit?.Patient?.PhoneNumber</MudText>
+                                                                <MudText Typo="Typo.caption" Class="d-block"><strong>Paid Date:</strong> @SelectedReceiptPayment.PaymentDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</MudText>
+                                                            </div>
+
+                                                            <!-- Bordered Itemized Table -->
+                                                            <table class="receipt-table mb-3">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th style="width: 12%;">S/N</th>
+                                                                        <th style="width: 48%;">Item</th>
+                                                                        <th style="width: 12%; text-align: center;">Qty</th>
+                                                                        <th style="width: 28%; text-align: right;">Sub Total</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    @for (int i = 0; i < Items.Count; i++)
+                                                                    {
+                                                                        var item = Items[i];
+                                                                        <tr>
+                                                                            <td>@(i + 1)</td>
+                                                                            <td>@item.Description</td>
+                                                                            <td style="text-align: center;">@item.Qty</td>
+                                                                            <td style="text-align: right;">@item.SubTotal.ToString("N2") Tsh</td>
+                                                                        </tr>
+                                                                    }
+                                                                    <tr class="total-row">
+                                                                        <td></td>
+                                                                        <td class="font-weight-bold">Total</td>
+                                                                        <td></td>
+                                                                        <td style="text-align: right;" class="font-weight-bold">
+                                                                            @Items.Sum(x => x.SubTotal).ToString("N2") Tsh
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+
+                                                            <!-- Payment Method & Reference Summary -->
                                                             <div class="mb-3">
                                                                 <MudText Typo="Typo.caption" Class="d-block">
-                                                                    <strong>Payment Method:</strong> @CurrentPayment.PayTypeName
-                                                                    @if (!string.IsNullOrWhiteSpace(CurrentPayment.MNOOperator))
+                                                                    <strong>Payment Method:</strong> @SelectedReceiptPayment.PayTypeName
+                                                                    @if (!string.IsNullOrWhiteSpace(SelectedReceiptPayment.MNOOperator))
                                                                     {
-                                                                        <span> (@CurrentPayment.MNOOperator)</span>
+                                                                        <span> (@SelectedReceiptPayment.MNOOperator)</span>
                                                                     }
                                                                 </MudText>
 
@@ -599,29 +637,28 @@
                                                                     </MudText>
                                                                 }
 
-                                                                @if (!string.IsNullOrWhiteSpace(CurrentPayment.PaymentStatusName))
+                                                                @if (!string.IsNullOrWhiteSpace(SelectedReceiptPayment.PaymentStatusName))
                                                                 {
                                                                     <MudText Typo="Typo.caption" Class="d-block">
-                                                                        <strong>Status:</strong> @CurrentPayment.PaymentStatusName
+                                                                        <strong>Status:</strong> @SelectedReceiptPayment.PaymentStatusName
                                                                     </MudText>
                                                                 }
                                                             </div>
-                                                        }
 
-                                                        <!-- Issued By & System Footer -->
-                                                        <div class="d-flex justify-end mb-3">
-                                                            <MudText Typo="Typo.caption">Issued by: <strong>@IssuedBy</strong></MudText>
-                                                        </div>
+                                                            <!-- Issued By & System Footer -->
+                                                            <div class="d-flex justify-end mb-3">
+                                                                <MudText Typo="Typo.caption">Issued by: <strong>@IssuedBy</strong></MudText>
+                                                            </div>
 
-                                                        <MudDivider Class="my-2 border-dashed" />
+                                                            <MudDivider Class="my-2 border-dashed" />
 
-                                                        <div class="text-center mt-2">
-                                                            <MudText Typo="Typo.caption" Class="text-muted" Style="font-size: 10px;">
-                                                                @Hospital.FooterCopyright
-                                                            </MudText>
-                                                        </div>
+                                                            <div class="text-center mt-2">
+                                                                <MudText Typo="Typo.caption" Class="text-muted" Style="font-size: 10px;">
+                                                                    @Hospital.FooterCopyright
+                                                                </MudText>
+                                                            </div>
 
-                                                    </MudPaper>
+                                                        </MudPaper>
                                                     }
                                                 </div>
                                             </MudPaper>
@@ -631,12 +668,11 @@
                             </MudGrid>
                         </EditForm>
                     </MudContainer>
-
                 </MudStack>
             </MudStep>
         </MudStepper>
-
     </DialogContent>
+
     <DialogActions>
         <MudButton OnClick="Cancel" Color="Color.Error" Variant="Variant.Filled">Close</MudButton>
         <MudButton Color="Color.Success" Variant="Variant.Filled" OnClick="SaveBillAsync">Save</MudButton>
@@ -650,7 +686,6 @@
         background-color: #ffffff;
         color: #1a1a1a;
         border-radius: 2px;
-        /* overflow: hidden; */
     }
 
         .thermal-receipt .mud-typography {
@@ -711,7 +746,6 @@
     }
 </style>
 
-
 @code {
     public string icon = Icons.Material.Filled.Payments;
     public string title = "Bill Details";
@@ -725,12 +759,13 @@
     List<BillItemDto> billItems = new();
     List<BillItemDto> billItemsToInvoice = new();
     PaymentDto CurrentPayment = new() { PayType = PaymentType.Cash };
+    PaymentDto? SelectedReceiptPayment;
     InsuranceClaimDto? CurrentClaim;
     VisitDto? CurrentVisit;
     public string PaymentReference { get; set; } = string.Empty;
 
     string patientSearcher = string.Empty;
-    string[] headings = { "Description", "Price", "Qty", "Insurance", "Patient Due", "" };
+    string[] headings = { "Pay", "Description", "Price", "Qty", "Insurance", "Patient Due", "Status", "" };
     private IReadOnlyCollection<BillItemDto> _options = Array.Empty<BillItemDto>();
     public string IssuedBy { get; set; } = "Cashier Desk";
 
@@ -749,21 +784,23 @@
         {
             CurrentBill = await paymentService.GetBillByIdAsync(CurrentBill.Id);
             billItemsToInvoice = CurrentBill.BillItems.ToList();
+            RecalculateSelectedPaymentAmount();
+
             CurrentPayment.BillId = CurrentBill.Id;
-            CurrentPayment.Amount = CurrentBill.PatientBalanceDue > 0 ? CurrentBill.PatientBalanceDue : 0m;
 
             if (CurrentBill.PaymentModeId == 2)
             {
                 CurrentClaim = await paymentService.GetClaimByBillIdAsync(CurrentBill.Id);
             }
 
+            var latestPayment = CurrentBill.Payments
+                .OrderByDescending(p => p.Id)
+                .FirstOrDefault();
 
-            Items = billItemsToInvoice.Select(bi => new ReceiptItem
-                {
-                    Description = bi.ItemName,
-                    Qty = bi.Quantity,
-                    SubTotal = bi.SubTotal
-                }).ToList();
+            if (latestPayment != null)
+            {
+                SelectReceiptPayment(latestPayment);
+            }
 
             await RetrieveActiveVisitItemsForCurrentBillAsync();
         }
@@ -771,26 +808,62 @@
 
     protected override void OnParametersSet()
     {
-        if (CurrentPayment != null)
+        if (SelectedReceiptPayment != null)
         {
-            // Pick the active transaction reference based on payment method
-            PaymentReference = CurrentPayment.PayType switch
-            {
-                PaymentType.Cash => CurrentPayment.CashReferenceNumber ?? string.Empty,
-                PaymentType.MNO => CurrentPayment.MNOReference ?? CurrentPayment.MNONumber ?? string.Empty,
-                PaymentType.Wire_Transfer or PaymentType.Wire_Transfer => CurrentPayment.WireReferenceNo ?? string.Empty,
-                PaymentType.Cheque => CurrentPayment.ChequeNumber ?? string.Empty,
-                PaymentType.Insurance => CurrentPayment.InsurerSettlementReference ?? CurrentPayment.SettlementBatchNumber ?? string.Empty,
-                _ => CurrentPayment.CashReferenceNumber ?? CurrentPayment.MNOReference ?? CurrentPayment.WireReferenceNo ?? string.Empty
-            };
-
-            if (!string.IsNullOrWhiteSpace(CurrentPayment.CashReceivedBy))
-            {
-                IssuedBy = CurrentPayment.CashReceivedBy;
-            }
-
+            SelectReceiptPayment(SelectedReceiptPayment);
+        }
+        else if (CurrentPayment != null)
+        {
             EnsureFallbackItem();
         }
+    }
+
+    private void SelectReceiptPayment(PaymentDto payment)
+    {
+        SelectedReceiptPayment = payment;
+
+        // 1. Load ONLY the BillItems settled under this specific PaymentId
+        var paidItemsForThisReceipt = billItemsToInvoice
+            .Where(bi => bi.PaymentId == payment.Id)
+            .ToList();
+
+        Items = paidItemsForThisReceipt.Select(bi => new ReceiptItem
+        {
+            Description = bi.ItemName,
+            Qty = bi.Quantity,
+            SubTotal = bi.PatientPayableAmount
+        }).ToList();
+
+        // Fallback if an older payment record had no linked BillItems
+        if (!Items.Any())
+        {
+            Items = new List<ReceiptItem>
+            {
+                new ReceiptItem
+                {
+                    Description = !string.IsNullOrWhiteSpace(CurrentBill.BillTypeName)
+                        ? $"{CurrentBill.BillTypeName} ({CurrentBill.BillNumber})"
+                        : $"Bill Payment ({CurrentBill.BillNumber})",
+                    Qty = 1,
+                    SubTotal = payment.Amount
+                }
+            };
+        }
+
+        // 2. Pick the active transaction reference for this specific payment
+        PaymentReference = payment.PayType switch
+        {
+            PaymentType.Cash => payment.CashReferenceNumber ?? string.Empty,
+            PaymentType.MNO => payment.MNOReference ?? payment.MNONumber ?? string.Empty,
+            PaymentType.Wire_Transfer => payment.WireReferenceNo ?? string.Empty,
+            PaymentType.Cheque => payment.ChequeNumber ?? string.Empty,
+            PaymentType.Insurance => payment.InsurerSettlementReference ?? payment.SettlementBatchNumber ?? string.Empty,
+            _ => payment.CashReferenceNumber ?? payment.MNOReference ?? payment.WireReferenceNo ?? string.Empty
+        };
+
+        IssuedBy = !string.IsNullOrWhiteSpace(payment.CashReceivedBy)
+            ? payment.CashReceivedBy
+            : "Cashier Desk";
     }
 
     private void EnsureFallbackItem()
@@ -812,7 +885,6 @@
             };
         }
     }
-
 
     public async Task RetrieveActiveVisitItemsAsync()
     {
@@ -884,7 +956,10 @@
 
     public async Task RetrieveActiveVisitItemsForCurrentBillAsync()
     {
-        patientSearcher = CurrentBill.Visit!.Patient!.PatientCode;
+        if (CurrentBill.Visit?.Patient == null)
+            return;
+
+        patientSearcher = CurrentBill.Visit.Patient.PatientCode;
 
         if (string.IsNullOrWhiteSpace(patientSearcher))
             return;
@@ -945,55 +1020,64 @@
         }
     }
 
+    private void RecalculateSelectedPaymentAmount()
+    {
+        CurrentPayment.Amount = billItemsToInvoice
+            .Where(x => x.IsSelectedForPayment && x.PaymentStatusId != 3)
+            .Sum(x => x.PatientPayableAmount);
+    }
+
     private async Task RemoveItemFromBill(BillItemDto itemDto)
     {
         billItems.Add(itemDto);
 
-        if (CurrentVisit!.LabTests.Any())
+        if (CurrentVisit != null)
         {
-            foreach (var labTest in CurrentBill.Visit.LabTests)
+            if (CurrentVisit.LabTests.Any())
             {
-                if (labTest.BillItemId == itemDto.Id)
+                foreach (var labTest in CurrentVisit.LabTests)
                 {
-                    labTest.BillItemId = null;
-                    await labTestService.UpdateLabTestAsync(labTest, labTest.Id);
+                    if (labTest.BillItemId == itemDto.Id && itemDto.Id > 0)
+                    {
+                        labTest.BillItemId = null;
+                        await labTestService.UpdateLabTestAsync(labTest, labTest.Id);
+                    }
                 }
             }
-        }
 
-        if (CurrentVisit!.Consultations.Any())
-        {
-            foreach (var consultation in CurrentBill.Visit.Consultations)
+            if (CurrentVisit.Consultations.Any())
             {
-                if (consultation.BillItemId == itemDto.Id)
+                foreach (var consultation in CurrentVisit.Consultations)
                 {
-                    consultation.BillItemId = null;
-                    await patientService.UpdateConsultationAsync(consultation, consultation.Id);
+                    if (consultation.BillItemId == itemDto.Id && itemDto.Id > 0)
+                    {
+                        consultation.BillItemId = null;
+                        await patientService.UpdateConsultationAsync(consultation, consultation.Id);
+                    }
                 }
             }
-        }
 
-        if (CurrentVisit!.Prescriptions.Any())
-        {
-            foreach (var prescription in CurrentBill.Visit.Prescriptions)
+            if (CurrentVisit.Prescriptions.Any())
             {
-                if (prescription.BillItemId == itemDto.Id)
+                foreach (var prescription in CurrentVisit.Prescriptions)
                 {
-                    prescription.BillItemId = null;
-                    await medicineService.UpdatePrescriptionAsync(prescription, prescription.Id);
+                    if (prescription.BillItemId == itemDto.Id && itemDto.Id > 0)
+                    {
+                        prescription.BillItemId = null;
+                        await medicineService.UpdatePrescriptionAsync(prescription, prescription.Id);
+                    }
                 }
             }
-        }
 
-        if (CurrentVisit!.Treatments.Any())
-        {
-            foreach (var treatment in CurrentBill.Visit.Treatments)
+            if (CurrentVisit.Treatments.Any())
             {
-                if (treatment.BillItemId == itemDto.Id)
+                foreach (var treatment in CurrentVisit.Treatments)
                 {
-                    treatment.BillItemId = null;
-
-                    await medicineService.UpdateTreatmentAsync(treatment, treatment.Id);
+                    if (treatment.BillItemId == itemDto.Id && itemDto.Id > 0)
+                    {
+                        treatment.BillItemId = null;
+                        await medicineService.UpdateTreatmentAsync(treatment, treatment.Id);
+                    }
                 }
             }
         }
@@ -1006,8 +1090,7 @@
 
         billItemsToInvoice.Remove(itemDto);
         CurrentBill.BillItems = billItemsToInvoice;
-
-        // await OnSelectedValuesChanged(billItemsToInvoice);
+        RecalculateSelectedPaymentAmount();
     }
 
     private async Task OnSelectedValuesChanged(IReadOnlyCollection<BillItemDto> selectedValues)
@@ -1024,7 +1107,8 @@
                 SourceType = dto.SourceType,
                 SourceItemId = dto.SourceItemId,
                 Quantity = dto.Quantity,
-                UnitPrice = dto.UnitPrice
+                UnitPrice = dto.UnitPrice,
+                IsSelectedForPayment = true
             };
 
             // Live preview of Insurance Coverage vs. Patient Copay!
@@ -1035,6 +1119,8 @@
         CurrentBill.TotalAmount = billItemsToInvoice.Sum(bi => bi.SubTotal);
         CurrentBill.TotalInsuranceAmount = billItemsToInvoice.Sum(bi => bi.InsuranceCoveredAmount);
         CurrentBill.TotalPatientAmount = billItemsToInvoice.Sum(bi => bi.PatientPayableAmount);
+
+        RecalculateSelectedPaymentAmount();
 
         await InvokeAsync(StateHasChanged);
     }
@@ -1061,7 +1147,7 @@
                     CurrentBill = await paymentService.GetBillByIdAsync(saved.Id);
                     billItemsToInvoice = CurrentBill.BillItems.ToList();
                     CurrentPayment.BillId = CurrentBill.Id;
-                    CurrentPayment.Amount = CurrentBill.PatientBalanceDue;
+                    RecalculateSelectedPaymentAmount();
                     message = "Bill created successfully.";
                 }
             }
@@ -1074,7 +1160,7 @@
                 {
                     CurrentBill = await paymentService.GetBillByIdAsync(CurrentBill.Id);
                     billItemsToInvoice = CurrentBill.BillItems.ToList();
-                    CurrentPayment.Amount = CurrentBill.PatientBalanceDue;
+                    RecalculateSelectedPaymentAmount();
                     message = "Bill updated successfully.";
                 }
             }
@@ -1100,16 +1186,30 @@
                 ? CurrentUser.FisrtName
                 : CurrentPayment.CashReceivedBy;
 
+            CurrentPayment.SelectedBillItemIds = billItemsToInvoice
+                .Where(x => x.IsSelectedForPayment && x.PaymentStatusId != 3 && x.Id > 0)
+                .Select(x => x.Id)
+                .ToList();
+
             var payId = await paymentService.AddPaymentAsync(CurrentPayment);
             if (payId > 0)
             {
                 CurrentBill = await paymentService.GetBillByIdAsync(CurrentBill.Id);
+                billItemsToInvoice = CurrentBill.BillItems.ToList();
+
+                // Select the newly created payment so its receipt shows immediately in Step 3
+                var newPayment = CurrentBill.Payments.FirstOrDefault(p => p.Id == payId);
+                if (newPayment != null)
+                {
+                    SelectReceiptPayment(newPayment);
+                }
+
                 CurrentPayment = new PaymentDto
                 {
                     BillId = CurrentBill.Id,
-                    PayType = PaymentType.Cash,
-                    Amount = CurrentBill.PatientBalanceDue > 0 ? CurrentBill.PatientBalanceDue : 0m
+                    PayType = PaymentType.Cash
                 };
+                RecalculateSelectedPaymentAmount();
                 message = "Payment recorded successfully!";
             }
         }
@@ -1118,28 +1218,6 @@
             isBusy = false;
         }
     }
-
-    // public async Task SubmitInsuranceClaimAsync()
-    // {
-    //     if (CurrentBill.Id == 0 || CurrentBill.PaymentModeId != 2)
-    //         return;
-
-    //     isBusy = true;
-    //     try
-    //     {
-    //         CurrentClaim = await paymentService.CreateOrSubmitClaimAsync(CurrentBill.Id, CurrentUser.Id);
-    //         CurrentBill = await paymentService.GetBillByIdAsync(CurrentBill.Id);
-    //         message = $"Claim {CurrentClaim.ClaimNumber} submitted to {CurrentClaim.InsuranceProviderName}!";
-    //     }
-    //     catch (Exception ex)
-    //     {
-    //         message = ex.Message;
-    //     }
-    //     finally
-    //     {
-    //         isBusy = false;
-    //     }
-    // }
 
     public async Task SaveInsuranceClaimAsync(bool submitImmediately)
     {
@@ -1165,7 +1243,6 @@
             isBusy = false;
         }
     }
-
 
     private async Task OnPreviewInteraction(StepperInteractionEventArgs arg)
     {
@@ -1194,4 +1271,3 @@
         public decimal SubTotal { get; set; }
     }
 }
-

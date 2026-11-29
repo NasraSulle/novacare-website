@@ -71,15 +71,14 @@ namespace NovaCare.Services
                     ConsultationId = labTest.ConsultationId,
                     RequesteeDoctor = labTest.RequesteeDoctor,
                     UpdaterLabTechnician = labTest.UpdaterLabTechnician,
-                    PaymentStatusName = (labTest.BillItem != null && labTest.BillItem.Bill != null && labTest.BillItem.Bill.PaymentStatus != null)
-                        ? labTest.BillItem.Bill.PaymentStatus.PaymentStatusName
+                    PaymentStatusName = (labTest.BillItem != null && labTest.BillItem.PaymentStatus != null)
+                        ? labTest.BillItem.PaymentStatus.PaymentStatusName
                         : "Unpaid",
-                    IsReadyForService =
-                        (labTest.BillItem != null && labTest.BillItem.Bill != null && labTest.BillItem.Bill.PaymentStatusId == 3)
-                        ||
-                        (labTest.BillItem != null && labTest.BillItem.Bill != null &&
-                         labTest.BillItem.Bill.PaymentModeId == 2 &&
-                         labTest.BillItem.Bill.PatientPaidAmount >= labTest.BillItem.Bill.TotalPatientAmount)
+                    IsReadyForService = labTest.BillItem != null && (
+                        labTest.BillItem.PaymentStatusId == 3
+                        || (labTest.BillItem.IsInsuranceCovered && labTest.BillItem.PatientPayableAmount == 0m)
+                    )
+
                 })
                 .ToListAsync();
 
@@ -93,17 +92,12 @@ namespace NovaCare.Services
             var labTests = await context.LabTests
                 .AsNoTracking()
                 .Where(labTest =>
-                    // 1. Bill is Paid (Cash or settled)
-                    ((labTest.BillItem != null && labTest.BillItem.Bill != null && labTest.BillItem.Bill.PaymentStatusId == 3)
-                    ||
-                    // 2. Insurance visit/bill where patient's copay (if any) is already paid
-                    (labTest.BillItem != null && labTest.BillItem.Bill != null &&
-                     labTest.BillItem.Bill.PaymentModeId == 2 &&
-                     labTest.BillItem.Bill.PatientPaidAmount >= labTest.BillItem.Bill.TotalPatientAmount)) &&
-
-                     // 3. Report dates
-                     labTest.CreatedDate >= fromDate && labTest.CreatedDate <= toDate
+                    labTest.BillItem != null &&
+                    (labTest.BillItem.PaymentStatusId == 3 ||
+                     (labTest.BillItem.IsInsuranceCovered && labTest.BillItem.PatientPayableAmount == 0m)) &&
+                    labTest.CreatedDate >= fromDate && labTest.CreatedDate <= toDate
                 )
+
                 .Select(labTest => new LabTestDto
                 {
                     Id = labTest.Id,
@@ -121,9 +115,10 @@ namespace NovaCare.Services
                     ConsultationId = labTest.ConsultationId,
                     RequesteeDoctor = labTest.RequesteeDoctor,
                     UpdaterLabTechnician = labTest.UpdaterLabTechnician,
-                    PaymentStatusName = (labTest.BillItem != null && labTest.BillItem.Bill != null && labTest.BillItem.Bill.PaymentStatus != null)
-                        ? labTest.BillItem.Bill.PaymentStatus.PaymentStatusName
+                    PaymentStatusName = (labTest.BillItem != null && labTest.BillItem.PaymentStatus != null)
+                        ? labTest.BillItem.PaymentStatus.PaymentStatusName
                         : "Unpaid"
+
                 })
                 .ToListAsync();
 

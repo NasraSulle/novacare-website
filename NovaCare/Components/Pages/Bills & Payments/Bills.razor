@@ -50,7 +50,7 @@
                         <div>
                             <MudText Typo="Typo.caption" Color="Color.Success" Style="text-transform:uppercase; letter-spacing:0.5px;">Fully Settled</MudText>
                             <MudText Typo="Typo.h5" Style="font-weight:700;">
-                                @FilteredBills.Count(x => x.PaymentStatusName?.Contains("full", StringComparison.OrdinalIgnoreCase) ?? false)
+                                @FilteredBills.Count(x => string.Equals(x.PaymentStatusName, "Paid", StringComparison.OrdinalIgnoreCase))
                             </MudText>
                         </div>
                         <MudAvatar Color="Color.Success" Variant="Variant.Outlined" Size="Size.Medium">
@@ -151,15 +151,29 @@
                     <TemplateColumn Title="Payment Status" SortBy="@(x => x.PaymentStatusName)">
                         <CellTemplate>
                             @{
-                                bool isFull = context.Item.PaymentStatusName?.Contains("full", StringComparison.OrdinalIgnoreCase) ?? false;
+                                var status = context.Item.PaymentStatusName ?? "Unpaid";
+                                var chipColor = status switch
+                                {
+                                    "Paid" => Color.Success,
+                                    "Partial Payment" => Color.Warning,
+                                    "Insurance Review" => Color.Info,
+                                    _ => Color.Error
+                                };
+                                var dotColor = status switch
+                                {
+                                    "Paid" => "#2e7d32",
+                                    "Partial Payment" => "#ed6c02",
+                                    "Insurance Review" => "#0288d1",
+                                    _ => "#d32f2f"
+                                };
                             }
                             <MudChip T="string"
-                                     Color="@(isFull ? Color.Success : Color.Error)"
+                                     Color="@chipColor"
                                      Variant="Variant.Outlined"
                                      Size="Size.Small"
                                      Style="font-weight: 500;">
-                                <span style="@($"display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background-color:{(isFull ? "#2e7d32" : "#d32f2f")};")"></span>
-                                @(string.IsNullOrWhiteSpace(context.Item.PaymentStatusName) ? "Pending" : context.Item.PaymentStatusName)
+                                <span style="@($"display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background-color:{dotColor};")"></span>
+                                @status
                             </MudChip>
                         </CellTemplate>
                     </TemplateColumn>

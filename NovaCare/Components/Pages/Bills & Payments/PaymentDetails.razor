@@ -268,26 +268,32 @@
             try
             {
                             
-                  var bill = await paymentService.GetBillByIdAsync(CurrentPayment.BillId);
-                  if (bill != null)
-                  {
-                      PatientName = bill.PatientFullName;
-                      MrNo = bill.Visit.Patient.PatientCode;
-                      Address = bill.Visit.Patient.HomeAddress;
-                      Phone = bill.Visit.Patient.PhoneNumber;
-                      //Clinic = bill.ClinicName ?? "GENERAL OPD";
-                      //DoctorName = bill.DoctorName ?? "—";
-                 
-                      if (bill.BillItems != null && bill.BillItems.Any())
-                      {
-                          Items = bill.BillItems.Select(bi => new ReceiptItem
-                          {
-                              Description = bi.ItemName,
-                              Qty = bi.Quantity,
-                              SubTotal = bi.SubTotal
-                          }).ToList();
-                      }
-                  }
+                var bill = await paymentService.GetBillByIdAsync(CurrentPayment.BillId);
+                if (bill != null)
+                {
+                    PatientName = bill.PatientFullName;
+                    MrNo = bill.Visit?.Patient?.PatientCode ?? "—";
+                    Address = bill.Visit?.Patient?.HomeAddress ?? "—";
+                    Phone = bill.Visit?.Patient?.PhoneNumber ?? "—";
+
+                    if (bill.BillItems != null && bill.BillItems.Any())
+                    {
+                        var paidItemsForThisReceipt = bill.BillItems
+                            .Where(bi => bi.PaymentId == CurrentPayment.Id)
+                            .ToList();
+
+                        if (paidItemsForThisReceipt.Any())
+                        {
+                            Items = paidItemsForThisReceipt.Select(bi => new ReceiptItem
+                            {
+                                Description = bi.ItemName,
+                                Qty = bi.Quantity,
+                                SubTotal = bi.PatientPayableAmount
+                            }).ToList();
+                        }
+                    }
+                }
+
                 
             }
             finally

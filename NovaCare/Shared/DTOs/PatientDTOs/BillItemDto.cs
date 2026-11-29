@@ -30,5 +30,14 @@ namespace NovaCare.Shared.DTOs.PatientDTOs
         // UI Helpers
         public string BillTypeName { get; set; } = string.Empty;
         public bool IsAdded { get; set; }
+
+
+        public int PaymentStatusId { get; set; } = 1; // 1 = Unpaid, 3 = Paid, 4 = Insurance Review
+        public string PaymentStatusName { get; set; } = "Unpaid";
+        public int? PaymentId { get; set; }
+
+        // UI Selection Helper for Cashier Partial Checkout
+        public bool IsSelectedForPayment { get; set; } = true;
+
     }
 }

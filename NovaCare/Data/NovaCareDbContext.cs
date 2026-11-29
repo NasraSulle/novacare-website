@@ -418,6 +418,19 @@ namespace NovaCare.Data
                 .HasForeignKey(p => p.InsuranceClaimId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+             builder.Entity<BillItem>()
+            .HasOne(bi => bi.PaymentStatus)
+            .WithMany()
+            .HasForeignKey(bi => bi.PaymentStatusId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<BillItem>()
+                .HasOne(bi => bi.Payment)
+                .WithMany()
+                .HasForeignKey(bi => bi.PaymentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
             #endregion
 
         }

@@ -149,6 +149,7 @@ namespace NovaCare.Services
                             InsuranceCoveragePercent = itemDto.InsuranceCoveragePercent,
                             InsuranceCoveredAmount = itemDto.InsuranceCoveredAmount,
                             PatientPayableAmount = itemDto.PatientPayableAmount,
+                            PaymentStatusId = (itemDto.IsInsuranceCovered && itemDto.PatientPayableAmount == 0m) ? 4 : 1,
                             ClaimItemStatus = itemDto.ClaimItemStatus,
                             RejectionReason = itemDto.RejectionReason
                         });
@@ -221,9 +222,9 @@ namespace NovaCare.Services
             {
                 using var context = _contextFactory.CreateDbContext();
 
-                var bill = await context.Bills.FirstOrDefaultAsync(b => b.Id == dto.BillId);
-                if (bill == null)
-                    return 0;
+                var bill = await context.Bills.Include(b => b.BillItems)
+                            .FirstOrDefaultAsync(b => b.Id == dto.BillId);
+                if (bill == null) return 0;
 
                 var payment = new Payment
                 {
@@ -255,14 +256,28 @@ namespace NovaCare.Services
                 };
 
                 context.Payments.Add(payment);
+                await context.SaveChangesAsync(); // Gets payment.Id
 
-                if (dto.PayType == PaymentType.Insurance)
-                    bill.InsurancePaidAmount += dto.Amount;
-                else
+                if (dto.PayType != PaymentType.Insurance)
+                {
                     bill.PatientPaidAmount += dto.Amount;
 
-                RecalculateBillPaymentStatus(bill);
+                    var targetItems = (dto.SelectedBillItemIds != null && dto.SelectedBillItemIds.Any())
+                        ? bill.BillItems.Where(bi => dto.SelectedBillItemIds.Contains(bi.Id) && bi.PaymentStatusId != 3).ToList()
+                        : bill.BillItems.Where(bi => bi.PaymentStatusId != 3).ToList();
 
+                    foreach (var item in targetItems)
+                    {
+                        item.PaymentStatusId = 3; // Paid!
+                        item.PaymentId = payment.Id;
+                    }
+                }
+                else
+                {
+                    bill.InsurancePaidAmount += dto.Amount;
+                }
+
+                RecalculateBillPaymentStatus(bill);
                 await context.SaveChangesAsync();
                 return payment.Id;
             }
@@ -288,66 +303,7 @@ namespace NovaCare.Services
         }
 
 
-        /*
-        public async Task<InsuranceClaimDto> CreateOrSubmitClaimAsync(
-    int billId,
-    string staffId,
-    string? primaryIcd10Code = null,
-    string? folioNumber = null)
-        {
-            using var context = _contextFactory.CreateDbContext();
-
-            var bill = await context.Bills
-                .Include(b => b.BillItems)
-                .Include(b => b.PatientInsuarance)
-                .Include(b => b.Visit)
-                    .ThenInclude(v => v!.VisitInsuranceAuth)
-                .Include(b => b.Visit)
-                    .ThenInclude(v => v!.Consultations)
-                .FirstOrDefaultAsync(b => b.Id == billId)
-                ?? throw new InvalidOperationException($"Bill {billId} not found.");
-
-            if (bill.PatientInsuarance == null)
-                throw new InvalidOperationException("Cannot submit an insurance claim for a bill with no linked insurance policy.");
-
-            var icdCode = primaryIcd10Code
-                ?? bill.Visit?.Consultations.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.Icd10Code))?.Icd10Code;
-
-            var authNumber = bill.Visit?.VisitInsuranceAuth?.AuthorizationNumber;
-
-            var claim = await context.InsuranceClaims.FirstOrDefaultAsync(c => c.BillId == billId);
-            if (claim == null)
-            {
-                claim = new InsuranceClaim
-                {
-                    BillId = bill.Id,
-                    InsuaranceId = bill.PatientInsuarance.InsuaranceId,
-                    PatientInsuaranceId = bill.PatientInsuaranceId,
-                    CreatedAt = DateTime.UtcNow
-                };
-                context.InsuranceClaims.Add(claim);
-            }
-
-            claim.ClaimedAmount = bill.TotalInsuranceAmount;
-            claim.AuthorizationNumber = authNumber;
-            claim.PrimaryIcd10Code = icdCode;
-            claim.FolioNumber = folioNumber ?? claim.FolioNumber;
-            claim.SubmittedByStaffId = staffId;
-            claim.SubmittedDate = DateTime.UtcNow;
-            claim.Status = ClaimStatus.Submitted;
-
-            foreach (var item in bill.BillItems.Where(i => i.IsInsuranceCovered))
-            {
-                item.ClaimItemStatus = ClaimStatus.Submitted;
-            }
-
-            if (bill.PaymentStatusId == 1)
-                bill.PaymentStatusId = 4; // Insurance Review
-
-            await context.SaveChangesAsync();
-
-            return (await GetClaimByBillIdAsync(billId))!;
-        }*/
+      
 
         public async Task<InsuranceClaimDto> CreateOrSubmitClaimAsync(
     int billId,
@@ -673,6 +629,10 @@ namespace NovaCare.Services
                         InsuranceCoveredAmount = bi.InsuranceCoveredAmount,
                         PatientPayableAmount = bi.PatientPayableAmount,
                         ClaimItemStatus = bi.ClaimItemStatus,
+                        PaymentStatusId = bi.PaymentStatusId,
+                        PaymentStatusName = bi.PaymentStatus != null ? bi.PaymentStatus.PaymentStatusName : "Unpaid",
+                        PaymentId = bi.PaymentId,
+                        IsSelectedForPayment = bi.PaymentStatusId != 3,
                         RejectionReason = bi.RejectionReason
                     }).ToList(),
 
@@ -890,32 +850,67 @@ namespace NovaCare.Services
 
                 if (dto.BillItems != null)
                 {
-                    // Add any newly added items (Id == 0) with automatic tariff/coverage calculation
-                    //foreach (var biDto in dto.BillItems.Where(i => i.Id == 0))
-                    extBill.BillItems.Clear();
+                    var incomingIds = dto.BillItems.Where(i => i.Id > 0).Select(i => i.Id).ToHashSet();
 
+                    // 1. Remove items the cashier deleted (only if not yet paid)
+                    var removedItems = extBill.BillItems
+                        .Where(existing => !incomingIds.Contains(existing.Id) && existing.PaymentStatusId != 3)
+                        .ToList();
+
+                    foreach (var rem in removedItems)
+                    {
+                        await UnlinkClinicalItemAsync(context, rem);
+                        context.BillItems.Remove(rem);
+                    }
+
+                    // 2. Update existing items OR add newly selected unbilled items
                     foreach (var biDto in dto.BillItems)
                     {
                         await CalculateItemInternalAsync(biDto, extBill.PaymentModeId, extBill.PatientInsuaranceId);
 
-                        extBill.BillItems.Add(new BillItem
+                        var existingItem = biDto.Id > 0
+                            ? extBill.BillItems.FirstOrDefault(x => x.Id == biDto.Id)
+                            : null;
+
+                        if (existingItem != null)
                         {
-                            ItemName = biDto.ItemName,
-                            SourceType = biDto.SourceType,
-                            SourceItemId = biDto.SourceItemId,
-                            InsurerItemCode = biDto.InsurerItemCode,
-                            Quantity = biDto.Quantity,
-                            UnitPrice = biDto.UnitPrice,
-                            IsInsuranceCovered = biDto.IsInsuranceCovered,
-                            InsuranceCoveragePercent = biDto.InsuranceCoveragePercent,
-                            InsuranceCoveredAmount = biDto.InsuranceCoveredAmount,
-                            PatientPayableAmount = biDto.PatientPayableAmount,
-                            ClaimItemStatus = biDto.ClaimItemStatus,
-                            RejectionReason = biDto.RejectionReason,
-                            BillId = extBill.Id
-                        });
+                            if (existingItem.PaymentStatusId != 3) // Only edit if unpaid
+                            {
+                                existingItem.Quantity = biDto.Quantity;
+                                existingItem.UnitPrice = biDto.UnitPrice;
+                                existingItem.InsurerItemCode = biDto.InsurerItemCode;
+                                existingItem.IsInsuranceCovered = biDto.IsInsuranceCovered;
+                                existingItem.InsuranceCoveragePercent = biDto.InsuranceCoveragePercent;
+                                existingItem.InsuranceCoveredAmount = biDto.InsuranceCoveredAmount;
+                                existingItem.PatientPayableAmount = biDto.PatientPayableAmount;
+                                existingItem.ClaimItemStatus = biDto.ClaimItemStatus;
+                            }
+                        }
+                        else
+                        {
+                            var newItem = new BillItem
+                            {
+                                ItemName = biDto.ItemName,
+                                SourceType = biDto.SourceType,
+                                SourceItemId = biDto.SourceItemId,
+                                InsurerItemCode = biDto.InsurerItemCode,
+                                Quantity = biDto.Quantity,
+                                UnitPrice = biDto.UnitPrice,
+                                IsInsuranceCovered = biDto.IsInsuranceCovered,
+                                InsuranceCoveragePercent = biDto.InsuranceCoveragePercent,
+                                InsuranceCoveredAmount = biDto.InsuranceCoveredAmount,
+                                PatientPayableAmount = biDto.PatientPayableAmount,
+                                ClaimItemStatus = biDto.ClaimItemStatus,
+                                PaymentStatusId = (biDto.IsInsuranceCovered && biDto.PatientPayableAmount == 0m) ? 4 : 1,
+                                BillId = extBill.Id
+                            };
+                            extBill.BillItems.Add(newItem);
+                            await context.SaveChangesAsync(); // Generate newItem.Id
+                            await LinkClinicalItemAsync(context, newItem);
+                        }
                     }
                 }
+
 
                 // Re-sum bill totals across all items
                 extBill.TotalAmount = extBill.BillItems.Sum(i => i.TotalAmount);
@@ -963,6 +958,53 @@ namespace NovaCare.Services
                 return false;
             }
         }
+
+        private static async Task LinkClinicalItemAsync(NovaCareDbContext context, BillItem item)
+        {
+            switch (item.SourceType)
+            {
+                case "Consultation":
+                    var cons = await context.Consultations.FindAsync(item.SourceItemId);
+                    if (cons != null) cons.BillItemId = item.Id;
+                    break;
+                case "LabTest":
+                    var lab = await context.LabTests.FindAsync(item.SourceItemId);
+                    if (lab != null) lab.BillItemId = item.Id;
+                    break;
+                case "Prescription":
+                    var presc = await context.Prescriptions.FindAsync(item.SourceItemId);
+                    if (presc != null) presc.BillItemId = item.Id;
+                    break;
+                case "Treatment":
+                    var treat = await context.Treatments.FindAsync(item.SourceItemId);
+                    if (treat != null) treat.BillItemId = item.Id;
+                    break;
+            }
+        }
+
+        private static async Task UnlinkClinicalItemAsync(NovaCareDbContext context, BillItem item)
+        {
+            switch (item.SourceType)
+            {
+                case "Consultation":
+                    var cons = await context.Consultations.FindAsync(item.SourceItemId);
+                    if (cons != null && cons.BillItemId == item.Id) cons.BillItemId = null;
+                    break;
+                case "LabTest":
+                    var lab = await context.LabTests.FindAsync(item.SourceItemId);
+                    if (lab != null && lab.BillItemId == item.Id) lab.BillItemId = null;
+                    break;
+                case "Prescription":
+                    var presc = await context.Prescriptions.FindAsync(item.SourceItemId);
+                    if (presc != null && presc.BillItemId == item.Id) presc.BillItemId = null;
+                    break;
+                case "Treatment":
+                    var treat = await context.Treatments.FindAsync(item.SourceItemId);
+                    if (treat != null && treat.BillItemId == item.Id) treat.BillItemId = null;
+                    break;
+            }
+        }
+
 
         public async Task<bool> UpdatePaymentAsync(PaymentDto dto, int paymentId)
         {
@@ -1103,6 +1145,7 @@ namespace NovaCare.Services
                         InsuranceCoveragePercent = item.InsuranceCoveragePercent,
                         InsuranceCoveredAmount = item.InsuranceCoveredAmount,
                         PatientPayableAmount = item.PatientPayableAmount,
+                        PaymentStatusId = (item.IsInsuranceCovered && item.PatientPayableAmount == 0m) ? 4 : 1,
                         ClaimItemStatus = item.ClaimItemStatus
                     };
 

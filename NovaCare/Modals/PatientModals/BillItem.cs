@@ -1,4 +1,5 @@
 ﻿using NovaCare.Modals.LabTestModals;
+using NovaCare.Modals.PaymentModals;
 using NovaCare.Modals.TreatmentModals;
 using NovaCare.Shared.Enums;
 using System.ComponentModel.DataAnnotations;
@@ -34,6 +35,16 @@ namespace NovaCare.Modals.PatientModals
         // Foreign Keys
         [ForeignKey(nameof(Bill))]
         public int BillId { get; set; }
+
+        [ForeignKey(nameof(PaymentStatus))]
+        public int PaymentStatusId { get; set; } = 1;
+        public PaymentStatus? PaymentStatus { get; set; }
+
+        // Optional: Which payment receipt settled this specific item
+        [ForeignKey(nameof(Payment))]
+        public int? PaymentId { get; set; }
+        public Payment? Payment { get; set; }
+
 
         // Navigation Properties
         public Bill? Bill { get; set; }
