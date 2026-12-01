@@ -228,7 +228,7 @@ namespace NovaCare.Services
         public async Task<StaffDto> GetStaffById(string staffId)
         {
             using var context = _contextFactory.CreateDbContext();
-            var existingStaff = await context.Staffs
+            var existingStaff = await context.Staffs.Include(s => s.Schedules)
                 .AsNoTracking()
                 .Select(staff => new StaffDto
                 {
@@ -248,10 +248,15 @@ namespace NovaCare.Services
                     IsViewAllAdmins = staff.IsViewAllAdmins,
                     IsViewAllNurses = staff.IsViewAllNurses,
                     IsViewAllPatients = staff.IsViewAllPatients,
+                    PhoneNumber = staff.PhoneNumber ?? string.Empty,
+                    Address = staff.Address ?? string.Empty,
                     IsViewAllDoctors = staff.IsViewAllDoctors,
                     IsViewAllStaffs = staff.IsViewAllStaffs,
                     IsViewAllHelps = staff.IsViewAllHelps,
                     IsViewAllLeaders = staff.IsViewAllLeaders,
+                    IsViewAllPharmacists = staff.IsViewAllPharmacists,
+                    IsViewAllLabTechs = staff.IsViewAllLabTechs,
+                    IsViewAllCashiers = staff.IsViewAllCashiers,
                     IsViewAllMedicines = staff.IsViewAllMedicines,
                     IsViewAllRooms = staff.IsViewAllRooms,
                     IsViewAllLabTests = staff.IsViewAllLabTests,
@@ -292,6 +297,19 @@ namespace NovaCare.Services
 
                     IsSuspended = staff.IsSuspended,
                     Bio = staff.Bio,
+
+                    Schedules = staff.Schedules
+                    .OrderBy(s => s.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)s.DayOfWeek)
+                    .Select(s => new StaffScheduleDto
+                    {
+                        Id = s.Id,
+                        StaffId = s.StaffId,
+                        DayOfWeek = s.DayOfWeek,
+                        StartTime = s.StartTime,
+                        EndTime = s.EndTime,
+                        IsWorkingDay = s.IsWorkingDay,
+                        LastUpdatedAt = s.LastUpdatedAt
+                    }).ToList()
 
                 })
                 .FirstOrDefaultAsync( x => x.Id == staffId);
@@ -544,6 +562,9 @@ namespace NovaCare.Services
                     existingStaff.IsViewAllMedicines = staff.IsViewAllMedicines;
                     existingStaff.IsViewAllRooms = staff.IsViewAllRooms;
                     existingStaff.IsViewAllNurses = staff.IsViewAllNurses;
+                    existingStaff.IsViewAllPharmacists = staff.IsViewAllPharmacists;
+                    existingStaff.IsViewAllLabTechs = staff.IsViewAllLabTechs;
+                    existingStaff.IsViewAllCashiers = staff.IsViewAllCashiers;
                     existingStaff.IsViewAllAdmins = staff.IsViewAllAdmins;
                     existingStaff.IsViewAllLabTests = staff.IsViewAllLabTests;
 
@@ -664,5 +685,145 @@ namespace NovaCare.Services
                 return false;
             }
         }
+
+        public async Task<List<StaffScheduleDto>> GetWeeklyScheduleAsync(string staffId)
+        {
+                using var context = _contextFactory.CreateDbContext();
+
+            if (string.IsNullOrWhiteSpace(staffId))
+                return new List<StaffScheduleDto>();
+
+            var existingSchedules = await context.StaffSchedules
+                .Where(s => s.StaffId == staffId)
+                .ToListAsync();
+
+            // Order Monday (1) -> Saturday (6) -> Sunday (0 treated as 7)
+            var orderedDays = Enum.GetValues<DayOfWeek>()
+                .OrderBy(d => d == DayOfWeek.Sunday ? 7 : (int)d);
+
+            var result = new List<StaffScheduleDto>();
+
+            foreach (var day in orderedDays)
+            {
+                var existing = existingSchedules.FirstOrDefault(s => s.DayOfWeek == day);
+
+                if (existing != null)
+                {
+                    result.Add(new StaffScheduleDto
+                    {
+                        Id = existing.Id,
+                        StaffId = existing.StaffId,
+                        DayOfWeek = existing.DayOfWeek,
+                        StartTime = existing.StartTime,
+                        EndTime = existing.EndTime,
+                        IsWorkingDay = existing.IsWorkingDay,
+                        LastUpdatedAt = existing.LastUpdatedAt
+                    });
+                }
+                else
+                {
+                    // Return unconfigured placeholder row so the Edit UI always shows all 7 days
+                    result.Add(new StaffScheduleDto
+                    {
+                        Id = 0,
+                        StaffId = staffId,
+                        DayOfWeek = day,
+                        StartTime = new TimeSpan(8, 0, 0),  // Default 8:00 AM
+                        EndTime = new TimeSpan(16, 0, 0),   // Default 4:00 PM
+                        IsWorkingDay = day != DayOfWeek.Sunday // Off on Sunday by default
+                    });
+                }
+            }
+
+            return result;
+        }
+
+        public async Task<(bool Success, string Message)> SaveWeeklyScheduleAsync(SaveWeeklyScheduleDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.StaffId))
+                return (false, "Invalid Staff ID.");
+
+            if (request.Schedules == null || !request.Schedules.Any())
+                return (false, "No schedule data provided.");
+
+            // 1. Validate time ranges before touching the database
+            foreach (var item in request.Schedules)
+            {
+                if (item.IsWorkingDay)
+                {
+                    if (!item.StartTime.HasValue || !item.EndTime.HasValue)
+                        return (false, $"Please specify both Start and End times for {item.DayName}.");
+
+                    if (item.EndTime.Value <= item.StartTime.Value)
+                        return (false, $"End time must be after Start time on {item.DayName}.");
+                }
+            }
+
+            // 2. Fetch existing DB records for this staff member
+                using var context = _contextFactory.CreateDbContext();
+            var existingRecords = await context.StaffSchedules
+
+                .Where(s => s.StaffId == request.StaffId)
+                .ToListAsync();
+
+            var now = DateTime.UtcNow;
+
+            // 3. Upsert (Update existing or Insert new)
+            foreach (var dto in request.Schedules)
+            {
+                var dbRecord = existingRecords.FirstOrDefault(r => r.DayOfWeek == dto.DayOfWeek);
+
+                if (dbRecord != null)
+                {
+                    // UPDATE existing row
+                    dbRecord.IsWorkingDay = dto.IsWorkingDay;
+                    dbRecord.StartTime = dto.IsWorkingDay ? dto.StartTime : null;
+                    dbRecord.EndTime = dto.IsWorkingDay ? dto.EndTime : null;
+                    dbRecord.UpdatedByStaffId = request.UpdatedByStaffId;
+                    dbRecord.LastUpdatedAt = now;
+                }
+                else
+                {
+                    // ADD new row
+                    context.StaffSchedules.Add(new StaffSchedule
+                    {
+                        StaffId = request.StaffId,
+                        DayOfWeek = dto.DayOfWeek,
+                        IsWorkingDay = dto.IsWorkingDay,
+                        StartTime = dto.IsWorkingDay ? dto.StartTime : null,
+                        EndTime = dto.IsWorkingDay ? dto.EndTime : null,
+                        UpdatedByStaffId = request.UpdatedByStaffId,
+                        LastUpdatedAt = now
+                    });
+                }
+            }
+
+            await context.SaveChangesAsync();
+            return (true, "Weekly schedule updated successfully.");
+        }
+
+        public async Task SeedDefaultScheduleAsync(string staffId, string? createdByStaffId = null)
+        {
+            if (string.IsNullOrWhiteSpace(staffId)) return;
+            using var context = _contextFactory.CreateDbContext();
+
+            var hasSchedule = await context.StaffSchedules.AnyAsync(s => s.StaffId == staffId);
+            if (hasSchedule) return;
+
+            var defaultDays = Enum.GetValues<DayOfWeek>().Select(day => new StaffSchedule
+            {
+                StaffId = staffId,
+                DayOfWeek = day,
+                IsWorkingDay = day != DayOfWeek.Sunday,
+                StartTime = day != DayOfWeek.Sunday ? new TimeSpan(8, 0, 0) : null,
+                EndTime = day != DayOfWeek.Sunday ? new TimeSpan(16, 0, 0) : null,
+                UpdatedByStaffId = createdByStaffId,
+                LastUpdatedAt = DateTime.UtcNow
+            });
+
+            context.StaffSchedules.AddRange(defaultDays);
+            await context.SaveChangesAsync();
+        }
+
     }
 }

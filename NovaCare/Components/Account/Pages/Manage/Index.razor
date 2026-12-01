@@ -23,102 +23,105 @@
     }
 </style>
 
-<div class="mb-4">
-    <MudText Typo="Typo.h6" Style="font-weight: 600;">Profile Information</MudText>
-    <MudText Typo="Typo.body2" Class="text-muted">
-        View your system username and update your primary contact phone number.
-    </MudText>
-</div>
 
-<MudDivider Class="" />
+        <div class="mb-4">
+            <MudText Typo="Typo.h6" Style="font-weight: 600;">Profile Information</MudText>
+            <MudText Typo="Typo.body2" Class="text-muted">
+                View your system username and update your primary contact phone number.
+            </MudText>
+        </div>
 
-<div class="mb-4">
-    <StatusMessage />
-</div>
+        <MudDivider Class="" />
 
-<EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post" enctype="multipart/form-data">
-    <DataAnnotationsValidator />
+        <div class="mb-4">
+            <StatusMessage />
+        </div>
 
-    <MudGrid Spacing="3">
-        <MudGrid>
-            <MudItem md="3" xs="12" Class="d-flex justify-content-center">
-                <div class="avatar-container position-relative rounded-circle overflow-hidden shadow-sm"
-                     style="width: 145px; height: 145px; border: 1px solid var(--mud-palette-surface); background-color: var(--mud-palette-background-grey);">
+        <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post" enctype="multipart/form-data">
+            <DataAnnotationsValidator />
 
-                    <MudImage ObjectFit="ObjectFit.Cover"
-                              Height="145"
-                              Width="145"
-                              Src="@(existingPhotoBytes == null ? "Images/dp.png" : $"data:image/jpeg;base64,{Convert.ToBase64String(existingPhotoBytes)}")"
-                              Alt="Profile Photo" />
+            <MudGrid Spacing="3">
+                <MudGrid>
+                    <MudItem md="3" xs="12" Class="d-flex justify-content-center">
+                        <div class="avatar-container position-relative rounded-circle overflow-hidden shadow-sm"
+                             style="width: 145px; height: 145px; border: 1px solid var(--mud-palette-surface); background-color: var(--mud-palette-background-grey);">
 
-                    @* Pure CSS Hover Overlay *@
-                    <div class="camera-overlay position-absolute d-flex align-center justify-center"
-                         style="inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);">
-                        <label for="photo-upload" style="cursor: pointer; margin: 0;">
-                            <MudTooltip Text="Change Photo">
-                                <MudIconButton HtmlTag="span"
-                                               Color="Color.Surface"
-                                               Variant="Variant.Filled"
-                                               Size="Size.Medium"
-                                               Icon="@Icons.Material.Rounded.PhotoCamera" />
-                            </MudTooltip>
-                        </label>
-                        <input id="photo-upload"
-                               type="file"
-                               name="Input.PhotoFile"
-                               accept="image/*"
-                               style="display: none;" />
-                    </div>
-                </div>
-            </MudItem>
+                            <MudImage ObjectFit="ObjectFit.Cover"
+                                      Height="145"
+                                      Width="145"
+                                      Src="@(existingPhotoBytes == null ? "Images/dp.png" : $"data:image/jpeg;base64,{Convert.ToBase64String(existingPhotoBytes)}")"
+                                      Alt="Profile Photo" />
 
-            <MudItem md="9" xs="12">
-                <MudGrid Spacing="3">
-                    <MudItem xs="6">
-                        <MudStaticTextField For="@(() => Input.PhoneNumber)"
-                                            @bind-Value="Input.PhoneNumber"
-                                            Label="Phone Number"
-                                            Variant="Variant.Outlined"
-                                            Margin="Margin.Dense"
-                                            Adornment="Adornment.Start"
-                                            AdornmentIcon="@Icons.Material.Outlined.Phone"
-                                            UserAttributes="@(new() { { "autocomplete", "tel-national" } })" />
+                            @* Pure CSS Hover Overlay *@
+                            <div class="camera-overlay position-absolute d-flex align-center justify-center"
+                                 style="inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);">
+                                <label for="photo-upload" style="cursor: pointer; margin: 0;">
+                                    <MudTooltip Text="Change Photo">
+                                        <MudIconButton HtmlTag="span"
+                                                       Color="Color.Surface"
+                                                       Variant="Variant.Filled"
+                                                       Size="Size.Medium"
+                                                       Icon="@Icons.Material.Rounded.PhotoCamera" />
+                                    </MudTooltip>
+                                </label>
+                                <input id="photo-upload"
+                                       type="file"
+                                       name="Input.PhotoFile"
+                                       accept="image/*"
+                                       style="display: none;" />
+                            </div>
+                        </div>
                     </MudItem>
-                    <MudItem xs="6">
-                        <MudStaticTextField For="@(() => Input.HomeAddress)"
-                                            @bind-Value="Input.HomeAddress"
-                                            Label="Home Address"
-                                            Variant="Variant.Outlined"
-                                            Margin="Margin.Dense"
-                                            Adornment="Adornment.Start"
-                                            AdornmentIcon="@Icons.Material.Outlined.EditLocation"
-                                            UserAttributes="@(new() { { "autocomplete", "street-address" } })" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudStaticTextField For="@(() => Input.Bio)"
-                                            @bind-Value="Input.Bio"
-                                            Label="Biography"
-                                            Lines="5"
-                                            Variant="Variant.Outlined"
-                                            Margin="Margin.Dense"
-                                            Placeholder="Brief description of your professional background."
-                                            UserAttributes="@(new() { { "autocomplete", "off" } })" />
+
+                    <MudItem md="9" xs="12">
+                        <MudGrid Spacing="3">
+                            <MudItem xs="6">
+                                <MudStaticTextField For="@(() => Input.PhoneNumber)"
+                                                    @bind-Value="Input.PhoneNumber"
+                                                    Label="Phone Number"
+                                                    Variant="Variant.Outlined"
+                                                    Margin="Margin.Dense"
+                                                    Adornment="Adornment.Start"
+                                                    AdornmentIcon="@Icons.Material.Outlined.Phone"
+                                                    UserAttributes="@(new() { { "autocomplete", "tel-national" } })" />
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudStaticTextField For="@(() => Input.HomeAddress)"
+                                                    @bind-Value="Input.HomeAddress"
+                                                    Label="Home Address"
+                                                    Variant="Variant.Outlined"
+                                                    Margin="Margin.Dense"
+                                                    Adornment="Adornment.Start"
+                                                    AdornmentIcon="@Icons.Material.Outlined.EditLocation"
+                                                    UserAttributes="@(new() { { "autocomplete", "street-address" } })" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudStaticTextField For="@(() => Input.Bio)"
+                                                    @bind-Value="Input.Bio"
+                                                    Label="Biography"
+                                                    Lines="5"
+                                                    Variant="Variant.Outlined"
+                                                    Margin="Margin.Dense"
+                                                    Placeholder="Brief description of your professional background."
+                                                    UserAttributes="@(new() { { "autocomplete", "off" } })" />
+                            </MudItem>
+                        </MudGrid>
                     </MudItem>
                 </MudGrid>
-            </MudItem>
-        </MudGrid>
 
-        <MudItem xs="12" Class="d-flex justify-end">
-            <MudStaticButton Variant="Variant.Filled"
-                             Color="Color.Primary"
-                             StartIcon="@Icons.Material.Filled.Save"
-                             FormAction="FormAction.Submit"
-                             Style="text-transform: none; min-width: 160px;">
-                Save Changes
-            </MudStaticButton>
-        </MudItem>
-    </MudGrid>
-</EditForm>
+                <MudItem xs="12" Class="d-flex justify-end">
+                    <MudStaticButton Variant="Variant.Filled"
+                                     Color="Color.Primary"
+                                     StartIcon="@Icons.Material.Filled.Save"
+                                     FormAction="FormAction.Submit"
+                                     Style="text-transform: none; min-width: 160px;">
+                        Save Changes
+                    </MudStaticButton>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+
+
 
 @code {
     private Staff? user;
@@ -126,15 +129,14 @@
     private string? phoneNumber;
     private byte[]? existingPhotoBytes;
 
-    [CascadingParameter]
-    private HttpContext HttpContext { get; set; } = default!;
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = default!;
 
-    [SupplyParameterFromForm]
-    private InputModel Input { get; set; } = default!;
 
     protected override async Task OnInitializedAsync()
     {
         Input ??= new();
+
         user = await UserManager.GetUserAsync(HttpContext.User);
         if (user is null)
         {

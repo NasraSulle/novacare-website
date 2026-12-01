@@ -30,6 +30,9 @@ namespace NovaCare.Shared.DTOs.StaffDTOs
         public bool IsViewAllMedicines { get; set; }
         public bool IsViewAllRooms { get; set; }
         public bool IsViewAllNurses { get; set; }
+        public bool IsViewAllPharmacists { get; set; }
+        public bool IsViewAllLabTechs { get; set; }
+        public bool IsViewAllCashiers { get; set; }
         public bool IsViewAllAdmins { get; set; }
         public bool IsViewAllLabTests { get; set; }
 
@@ -41,6 +44,7 @@ namespace NovaCare.Shared.DTOs.StaffDTOs
         public bool IsViewLeaderById { get; set; }
         public bool IsViewMedicineById { get; set; }
         public bool IsViewRoomById { get; set; }
+
 
         public bool IsCreateNewLabTest { get; set; }
         public bool IsCreateNewPatient { get; set; }
@@ -88,5 +92,27 @@ namespace NovaCare.Shared.DTOs.StaffDTOs
         public string AdministrativeTitleGroupName { get; set; } = string.Empty;
         public string ClinicalTitleGroupName { get; set; } = string.Empty;
 
+
+        public List<StaffScheduleDto> Schedules { get; set; } = new();
+
+        // Bonus: Dynamically checks if the staff member is currently on shift right now!
+        public bool IsCurrentlyOnShift
+        {
+            get
+            {
+                var now = DateTime.UtcNow;
+                var todaySchedule = Schedules.FirstOrDefault(s => s.DayOfWeek == now.DayOfWeek);
+
+                if (todaySchedule == null || !todaySchedule.IsWorkingDay ||
+                    !todaySchedule.StartTime.HasValue || !todaySchedule.EndTime.HasValue)
+                {
+                    return false;
+                }
+
+                var currentTime = now.TimeOfDay;
+                return currentTime >= todaySchedule.StartTime.Value &&
+                       currentTime <= todaySchedule.EndTime.Value;
+            }
+        }
     }
 }

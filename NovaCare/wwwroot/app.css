@@ -78,6 +78,27 @@
 
     }
 
+.avatar-gradient-ring {
+    padding: 2px; /* Controls the border thickness */
+    background: linear-gradient(45deg, var(--mud-palette-primary), var(--mud-palette-warning));
+    border-radius: 50%;
+}
+
+    /* Ensures the inner image stays circular inside the padding */
+    .avatar-gradient-ring img {
+        border-radius: 50%;
+    }
+
+.appbar-gradient-border {
+    border-bottom: 1px solid transparent;
+    border-right: none;
+    border-left: none;
+    border-top: none;
+    background-image: linear-gradient(var(--mud-palette-appbar-background), var(--mud-palette-appbar-background)), linear-gradient( 90deg, transparent 0%, color-mix(in srgb, var(--mud-palette-primary) 30%, transparent) 35%, color-mix(in srgb, var(--mud-palette-secondary) 30%, transparent) 65%, transparent 100% );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+}
+
 
 
     /*==============================Dashboard========================*/

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
+using NovaCare.Components.Pages.StaffPages;
 using NovaCare.Data;
 using NovaCare.Interfaces;
 using NovaCare.Modals.StaffModals;
@@ -16,7 +17,7 @@ namespace NovaCare.Services
         private readonly UserManager<Staff> _userManager;
         private readonly AuthenticationStateProvider _authStateProvider;
         private readonly IDbContextFactory<NovaCareDbContext> _contextFactory;
-        public UserService(UserManager<Staff> userManager, AuthenticationStateProvider authStateProvider, IDbContextFactory<NovaCareDbContext> contextFactory)
+        public UserService(UserManager<Staff> userManager, AuthenticationStateProvider authStateProvider, IDbContextFactory<NovaCareDbContext> contextFactory, IStaffService staffService)
         {
             _userManager = userManager;
             _authStateProvider = authStateProvider;
@@ -28,6 +29,9 @@ namespace NovaCare.Services
             //await dbContext.Database.MigrateAsync();
 
             var userManager = serviceProvider.GetRequiredService<UserManager<Staff>>();
+            var staffService = serviceProvider.GetRequiredService<IStaffService>();
+
+            var emplIdCode = await staffService.AddEmployeeIdCodeAsync();
 
             var adminEmail = "admin@novacare.com";
             var password = "Admin@12345";
@@ -38,15 +42,15 @@ namespace NovaCare.Services
             {
                 List<StaffTitle> staffTitlesToAdd = new();
 
-                var title = new StaffTitle
-                {
-                    //Id = 8,
-                    StaffTitleName = "System Admin",
-                    TitleGroupId = 4, //Administrators
-                    StaffTypeId = 1 //System Administrator
-                };
+                //var title = new StaffTitle
+                //{
+                //    //Id = 8,
+                //    StaffTitleName = "System Admin",
+                //    TitleGroupId = 4, //Administrators
+                //    StaffTypeId = 1 //System Administrator
+                //};
 
-                staffTitlesToAdd.Add(title);
+                //staffTitlesToAdd.Add(title);
 
 
                 var defaultAdmin = new Staff
@@ -57,6 +61,7 @@ namespace NovaCare.Services
                     FisrtName = "System",
                     MiddleName = "Super",
                     LastName = "Administrator",
+                    EmployeeId = $"EMP{emplIdCode}",
                     RegisteredDate = DateTime.UtcNow,
                     Age = 30,
 
@@ -73,6 +78,9 @@ namespace NovaCare.Services
                     IsViewAllMedicines = true,
                     IsViewAllRooms = true,
                     IsViewAllNurses = true,
+                    IsViewAllPharmacists = true,
+                    IsViewAllLabTechs = true,
+                    IsViewAllCashiers = true,
                     IsViewAllAdmins = true,
                     IsViewAllLabTests = true,
 
@@ -102,6 +110,15 @@ namespace NovaCare.Services
                 if (!result.Succeeded)
                 {
                     throw new Exception($"Failed to create default admin: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+                }
+                else 
+                {
+                    var userId = await userManager.GetUserIdAsync(defaultAdmin);
+                    await staffService.AssignTitleAsync(userId, 8);
+
+                    var employeeId = $"EMP{emplIdCode}";
+                    var code = Convert.ToInt32(employeeId.Substring(3));
+                    var codeUpdateResult = await staffService.UpdateEmployeeIdCodeAsync(userId, code);
                 }
             }
         }
@@ -182,6 +199,9 @@ namespace NovaCare.Services
                             IsViewAllStaffs = staff.IsViewAllStaffs,
                             IsViewAllHelps = staff.IsViewAllHelps,
                             IsViewAllLeaders = staff.IsViewAllLeaders,
+                            IsViewAllPharmacists = staff.IsViewAllPharmacists,
+                            IsViewAllLabTechs = staff.IsViewAllLabTechs,
+                            IsViewAllCashiers = staff.IsViewAllCashiers,
                             IsViewAllMedicines = staff.IsViewAllMedicines,
                             IsViewAllRooms = staff.IsViewAllRooms,
                             IsViewAllLabTests = staff.IsViewAllLabTests,

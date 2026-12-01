@@ -17,7 +17,7 @@
 
     @* Filter & Action Card *@
     <MudItem xs="12">
-        <MudPaper Elevation="0" Class="pa-4 bg-transparent border">
+        <MudPaper Elevation="0" Class="">
             <MudGrid Spacing="2" Justify="Justify.Center">
                 <MudItem xs="12" sm="6" md="4">
                     <MudSelect T="int" Value="@selectedInsuranceId" ValueChanged="@OnInsuranceChanged"
@@ -42,9 +42,10 @@
                     </MudSelect>
                 </MudItem>
 
-                <MudItem xs="12" md="4" Class="d-flex justify-start justify-md-end">
+                <MudItem xs="12" md="4" Class="d-flex justify-start justify-md-end my-2">
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
+                               Size="Size.Small"
                                StartIcon="@Icons.Material.Filled.Add"
                                Disabled="@(selectedInsuranceId == 0)"
                                OnClick="OpenNewTariffModal"
@@ -66,7 +67,7 @@
         }
         else if (!Tariffs.Any())
         {
-            <MudPaper Elevation="0" Class="pa-6 border bg-transparent text-center">
+            <MudPaper Elevation="0" Class="pa-0 text-center">
                 <NoDataNotice NoDataMessage="No custom tariff rules configured for this insurer yet. Scheme default coverage % will apply." />
             </MudPaper>
         }

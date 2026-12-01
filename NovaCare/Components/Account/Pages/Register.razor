@@ -229,18 +229,21 @@
                                                                 <MudItem md="12" Class="">
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsGetStaffModules = !Input.IsGetStaffModules; StateHasChanged(); })" @bind-Selected="Input.IsGetStaffModules" Variant="Variant.Outlined" Color="@(Input.IsGetStaffModules ? Color.Primary : Color.Default)" Icon="@(Input.IsGetStaffModules ? Icons.Material.Filled.Check : null)">Get Staff Module</MudChip>
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllStaffs = !Input.IsViewAllStaffs; StateHasChanged(); })" @bind-Selected="Input.IsViewAllStaffs" Variant="Variant.Outlined" Color="@(Input.IsViewAllStaffs ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllStaffs ? Icons.Material.Filled.Check : null)">View all staffs</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsCreateNewStaff = !Input.IsCreateNewStaff; StateHasChanged(); })" @bind-Selected="Input.IsCreateNewStaff" Variant="Variant.Outlined" Color="@(Input.IsCreateNewStaff ? Color.Primary : Color.Default)" Icon="@(Input.IsCreateNewStaff ? Icons.Material.Filled.Check : null)">Create New Staff</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsUpdateOrEditStaff = !Input.IsUpdateOrEditStaff; StateHasChanged(); })" @bind-Selected="Input.IsUpdateOrEditStaff" Variant="Variant.Outlined" Color="@(Input.IsUpdateOrEditStaff ? Color.Primary : Color.Default)" Icon="@(Input.IsUpdateOrEditStaff ? Icons.Material.Filled.Check : null)">Edit Staff Details</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewStaffById = !Input.IsViewStaffById; StateHasChanged(); })" @bind-Selected="Input.IsViewStaffById" Variant="Variant.Outlined" Color="@(Input.IsViewStaffById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewStaffById ? Icons.Material.Filled.Check : null)">View Staff Profile</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.CanChooseStaffOfTheWeek = !Input.CanChooseStaffOfTheWeek; StateHasChanged(); })" @bind-Selected="Input.CanChooseStaffOfTheWeek" Variant="Variant.Outlined" Color="@(Input.CanChooseStaffOfTheWeek ? Color.Primary : Color.Default)" Icon="@(Input.CanChooseStaffOfTheWeek ? Icons.Material.Filled.Check : null)">Award Staff Of The Week</MudChip>
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllHelps = !Input.IsViewAllHelps; StateHasChanged(); })" @bind-Selected="Input.IsViewAllHelps" Variant="Variant.Outlined" Color="@(Input.IsViewAllHelps ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllHelps ? Icons.Material.Filled.Check : null)">View All Helpdesk</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewHelpById = !Input.IsViewHelpById; StateHasChanged(); })" @bind-Selected="Input.IsViewHelpById" Variant="Variant.Outlined" Color="@(Input.IsViewHelpById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewHelpById ? Icons.Material.Filled.Check : null)">View Helpdesk Profile</MudChip>
+                                                                    @* <MudChip T="bool" OnClick="@(() => { Input.IsViewHelpById = !Input.IsViewHelpById; StateHasChanged(); })" @bind-Selected="Input.IsViewHelpById" Variant="Variant.Outlined" Color="@(Input.IsViewHelpById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewHelpById ? Icons.Material.Filled.Check : null)">View Helpdesk Profile</MudChip> *@
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllLeaders = !Input.IsViewAllLeaders; StateHasChanged(); })" @bind-Selected="Input.IsViewAllLeaders" Variant="Variant.Outlined" Color="@(Input.IsViewAllLeaders ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllLeaders ? Icons.Material.Filled.Check : null)">View All Leaders</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewLeaderById = !Input.IsViewLeaderById; StateHasChanged(); })" @bind-Selected="Input.IsViewLeaderById" Variant="Variant.Outlined" Color="@(Input.IsViewLeaderById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewLeaderById ? Icons.Material.Filled.Check : null)">View Leader Profile</MudChip>
+                                                                    @* <MudChip T="bool" OnClick="@(() => { Input.IsViewLeaderById = !Input.IsViewLeaderById; StateHasChanged(); })" @bind-Selected="Input.IsViewLeaderById" Variant="Variant.Outlined" Color="@(Input.IsViewLeaderById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewLeaderById ? Icons.Material.Filled.Check : null)">View Leader Profile</MudChip> *@
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllNurses = !Input.IsViewAllNurses; StateHasChanged(); })" @bind-Selected="Input.IsViewAllNurses" Variant="Variant.Outlined" Color="@(Input.IsViewAllNurses ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllNurses ? Icons.Material.Filled.Check : null)">View All Nurses</MudChip>
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllAdmins = !Input.IsViewAllAdmins; StateHasChanged(); })" @bind-Selected="Input.IsViewAllAdmins" Variant="Variant.Outlined" Color="@(Input.IsViewAllAdmins ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllAdmins ? Icons.Material.Filled.Check : null)">View All System Admins</MudChip>
                                                                     <MudChip T="bool" OnClick="@(() => { Input.IsViewAllDoctors = !Input.IsViewAllDoctors; StateHasChanged(); })" @bind-Selected="Input.IsViewAllDoctors" Variant="Variant.Outlined" Color="@(Input.IsViewAllDoctors ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllDoctors ? Icons.Material.Filled.Check : null)">View All Doctors</MudChip>
-                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewDoctorById = !Input.IsViewDoctorById; StateHasChanged(); })" @bind-Selected="Input.IsViewDoctorById" Variant="Variant.Outlined" Color="@(Input.IsViewDoctorById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewDoctorById ? Icons.Material.Filled.Check : null)">View Doctor Profile</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewAllDoctors = !Input.IsViewAllDoctors; StateHasChanged(); })" @bind-Selected="Input.IsViewAllDoctors" Variant="Variant.Outlined" Color="@(Input.IsViewAllDoctors ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllLabTechs ? Icons.Material.Filled.Check : null)">View All LabTechs</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewAllDoctors = !Input.IsViewAllDoctors; StateHasChanged(); })" @bind-Selected="Input.IsViewAllDoctors" Variant="Variant.Outlined" Color="@(Input.IsViewAllDoctors ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllPharmacists ? Icons.Material.Filled.Check : null)">View All Pharmacists</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewAllDoctors = !Input.IsViewAllDoctors; StateHasChanged(); })" @bind-Selected="Input.IsViewAllDoctors" Variant="Variant.Outlined" Color="@(Input.IsViewAllDoctors ? Color.Primary : Color.Default)" Icon="@(Input.IsViewAllCashiers ? Icons.Material.Filled.Check : null)">View All Cashiers</MudChip>
+                                                                    @* <MudChip T="bool" OnClick="@(() => { Input.IsViewDoctorById = !Input.IsViewDoctorById; StateHasChanged(); })" @bind-Selected="Input.IsViewDoctorById" Variant="Variant.Outlined" Color="@(Input.IsViewDoctorById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewDoctorById ? Icons.Material.Filled.Check : null)">View Doctor Profile</MudChip> *@
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsCreateNewStaff = !Input.IsCreateNewStaff; StateHasChanged(); })" @bind-Selected="Input.IsCreateNewStaff" Variant="Variant.Outlined" Color="@(Input.IsCreateNewStaff ? Color.Primary : Color.Default)" Icon="@(Input.IsCreateNewStaff ? Icons.Material.Filled.Check : null)">Create New Staff</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsViewStaffById = !Input.IsViewStaffById; StateHasChanged(); })" @bind-Selected="Input.IsViewStaffById" Variant="Variant.Outlined" Color="@(Input.IsViewStaffById ? Color.Primary : Color.Default)" Icon="@(Input.IsViewStaffById ? Icons.Material.Filled.Check : null)">View Staff Profile</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.IsUpdateOrEditStaff = !Input.IsUpdateOrEditStaff; StateHasChanged(); })" @bind-Selected="Input.IsUpdateOrEditStaff" Variant="Variant.Outlined" Color="@(Input.IsUpdateOrEditStaff ? Color.Primary : Color.Default)" Icon="@(Input.IsUpdateOrEditStaff ? Icons.Material.Filled.Check : null)">Edit Staff Details</MudChip>
+                                                                    <MudChip T="bool" OnClick="@(() => { Input.CanChooseStaffOfTheWeek = !Input.CanChooseStaffOfTheWeek; StateHasChanged(); })" @bind-Selected="Input.CanChooseStaffOfTheWeek" Variant="Variant.Outlined" Color="@(Input.CanChooseStaffOfTheWeek ? Color.Primary : Color.Default)" Icon="@(Input.CanChooseStaffOfTheWeek ? Icons.Material.Filled.Check : null)">Award Staff Of The Week</MudChip>
                                                                 </MudItem>
                                                             </MudGrid>
                                                         </MudTabPanel>
@@ -450,44 +453,21 @@
             Input.Password = password.Trim();
             Input.RegisteredDate = DateTime.Now;
 
-            // if (Input.AdministrativeTitleId > 0)
-            // {
-            //     var title = new StaffTitle
-            //     {
-            //         //Id = Input.AdministrativeTitleId,
-            //         StaffTitleName = Input.AdministrativeTitleName,
-            //         TitleGroupId = StaffTitles.FirstOrDefault(x => x.StaffTitleName == Input.AdministrativeTitleName)?.TitleGroupId ?? 0,
-            //         StaffTypeId = 1
-            //     };
-
-            //     staffTitlesToAdd.Add(title);
-            // }
-
-            // if (Input.ClinicalTitleId > 0)
-            // {
-            //     var title = new StaffTitle
-            //     {
-            //         //Id = Input.ClinicalTitleId,
-            //         StaffTitleName = Input.ClinicalTitleName,
-            //         TitleGroupId = StaffTitles.FirstOrDefault(x => x.StaffTitleName == Input.ClinicalTitleName)?.TitleGroupId ?? 0,
-            //         StaffTypeId = 2
-            //     };
-
-            //     staffTitlesToAdd.Add(title);
-            // }
-
-
             #region(userDataTransfer)
             user.FisrtName = Input.FisrtName;
             user.MiddleName = Input.MiddleName;
             user.LastName = Input.LastName;
             user.Age = Input.Age;
+            user.PhoneNumber = Input.PhoneNumber;
             user.Address = Input.Address;
             user.EmployeeId = Input.EmployeeId;
             user.RegisteredDate = Input.RegisteredDate;
             user.Gender = Input.Gender;
             user.IsGetStaffModules = Input.IsGetStaffModules;
             user.IsViewAllPatients = Input.IsViewAllPatients;
+            user.IsViewAllPharmacists = Input.IsViewAllPharmacists;
+            user.IsViewAllLabTechs = Input.IsViewAllLabTechs;
+            user.IsViewAllCashiers = Input.IsViewAllCashiers;
             user.IsViewAllDoctors = Input.IsViewAllDoctors;
             user.IsViewAllStaffs = Input.IsViewAllStaffs;
             user.IsViewAllNurses = Input.IsViewAllNurses;

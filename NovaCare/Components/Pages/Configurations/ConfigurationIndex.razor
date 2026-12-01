@@ -20,10 +20,7 @@
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-3 px-sm-6">
     @* Page Header *@
-    <div class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center">
-        <SectionTitle Icon="@icon" Title="@title" />
-        <Briefer BriferNote="@briferNote" />
-    </div>
+    <SectionTitle Icon="@icon" Title="@title" BriferNote="@briferNote" />
 
     @* Main Elevated Card Container *@
         <MudPaper Elevation="0" Class="pa-0 surface-card animate-rise-in h-100">

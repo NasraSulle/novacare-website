@@ -38,13 +38,14 @@
                 <MudNavLink Href="ReportsIndex" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AutoStories" IconColor="Color.Inherit">Reports</MudNavLink>
             </MudItem>
 
-            <MudItem>
+            <MudItem Class="">
+                <MudDivider Class="mb-3" />
                 <MudPaper Elevation="0"
                           Class="pa-2 ma-1 rounded-1 text-white d-flex align-center justify-space-between"
                           Style="background-color: rgba(255, 255, 255, 0.05); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.08);">
 
                     @* Clickable Profile Section *@
-                    <a href="Account/Manage" class="text-decoration-none d-flex align-center flex-grow-1 cursor-pointer overflow-hidden" style="color: #ffffff;">
+                    <a href="Account/Manage" class="text-decoration-none d-flex align-center flex-grow-1 cursor-pointer overflow-hidden" style="color: #ffffff;" title="Account Settings">
 
                         <MudBadge Color="Color.Success" Overlap="true" Bordered="true" Dot="true" Class="mr-2">
                             <MudAvatar Size="Size.Medium" Color="Color.Primary" Variant="Variant.Filled">
@@ -76,7 +77,7 @@
                     <form action="Account/Logout" method="post" class="ml-2">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <MudTooltip Text="Logout" Placement="Placement.Top">
+                        <MudTooltip Text="Logout" Placement="Placement.Top" title="Logout">
                             <MudIconButton ButtonType="ButtonType.Submit"
                                            Icon="@Icons.Material.Rounded.Logout"
                                            Color="Color.Error"

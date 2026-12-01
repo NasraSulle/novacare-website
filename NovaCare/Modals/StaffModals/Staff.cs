@@ -32,6 +32,9 @@ namespace NovaCare.Modals.StaffModals
         public bool IsViewAllMedicines { get; set; }
         public bool IsViewAllRooms { get; set; }
         public bool IsViewAllNurses { get; set; }
+        public bool IsViewAllPharmacists { get; set; }
+        public bool IsViewAllLabTechs { get; set; }
+        public bool IsViewAllCashiers { get; set; }
         public bool IsViewAllAdmins { get; set; }
         public bool IsViewAllLabTests { get; set; }
 
@@ -71,6 +74,7 @@ namespace NovaCare.Modals.StaffModals
         public StaffStatus? StaffStatus { get; set; }
         public List<StaffTitle>? StaffTitles { get; set; }
         public Doctor? Doctor { get; set; }
+        public List<StaffSchedule> Schedules { get; set; } = new ();
 
     }
 }

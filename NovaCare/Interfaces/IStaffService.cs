@@ -39,5 +39,10 @@ namespace NovaCare.Interfaces
         Task<StaffTitleDto> GetStaffTitleIdByNameAsync(string titleName);
         Task<StaffTypeDto> GetStaffTypeIdByNameAsync(string deptName);
         Task<bool> GetStaffSuspensionStatus(string staffEmail);
+
+        Task<List<StaffScheduleDto>> GetWeeklyScheduleAsync(string staffId);
+        Task<(bool Success, string Message)> SaveWeeklyScheduleAsync(SaveWeeklyScheduleDto request);
+        Task SeedDefaultScheduleAsync(string staffId, string? createdByStaffId = null);
+
     }
 }

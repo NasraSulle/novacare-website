@@ -1,0 +1,130 @@
+﻿@inject IStaffService staffService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Schedule" Class="mr-2 mb-n1" />
+            Edit Weekly Schedule — @StaffName
+        </MudText>
+    </TitleContent>
+
+    <DialogContent>
+        @if (_schedules == null)
+        {
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Class="my-4" />
+        }
+        else
+        {
+            <div class="d-flex justify-end mb-2">
+                <MudButton Size="Size.Small"
+                           Variant="Variant.Text"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.ContentCopy"
+                           OnClick="CopyMondayToWorkingDays">
+                    Copy Monday hours to all working days
+                </MudButton>
+            </div>
+
+            <MudGrid Spacing="2" Class="overflow-auto" Style="max-height: 420px;">
+                @foreach (var day in _schedules)
+                {
+                    <MudItem xs="12">
+                        <MudPaper Elevation="0" Class="pa-2 d-flex align-center justify-space-between" Style="background-color: rgba(0,0,0,0.05);">
+                            <div style="width: 150px;" class="d-flex align-center">
+                                <MudSwitch @bind-Value="day.IsWorkingDay" Color="Color.Success" Class="mr-2" />
+                                <MudText Typo="Typo.subtitle2">@day.DayName</MudText>
+                            </div>
+
+                            @if (day.IsWorkingDay)
+                            {
+                                <div class="d-flex align-center gap-2">
+                                    <MudTimePicker Label="Start"
+                                                   @bind-Time="day.StartTime"
+                                                   AmPm="true"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense"
+                                                   Style="width: 145px;" />
+                                    <MudText>–</MudText>
+                                    <MudTimePicker Label="End"
+                                                   @bind-Time="day.EndTime"
+                                                   AmPm="true"
+                                                   Variant="Variant.Outlined"
+                                                   Margin="Margin.Dense"
+                                                   Style="width: 145px;" />
+                                </div>
+                            }
+                            else
+                            {
+                                <MudChip T="string" Color="Color.Error" Size="Size.Small" Variant="Variant.Text">Off Duty</MudChip>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveSchedule" Disabled="_isSaving">
+            @(_isSaving ? "Saving..." : "Save Schedule")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public string StaffId { get; set; } = string.Empty;
+    [Parameter] public string StaffName { get; set; } = string.Empty;
+    [Parameter] public string CurrentUserStaffId { get; set; } = string.Empty;
+
+    private List<StaffScheduleDto>? _schedules;
+    private bool _isSaving = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _schedules = await staffService.GetWeeklyScheduleAsync(StaffId);
+    }
+
+    private void CopyMondayToWorkingDays()
+    {
+        var monday = _schedules?.FirstOrDefault(s => s.DayOfWeek == DayOfWeek.Monday);
+        if (monday == null || _schedules == null) return;
+
+        foreach (var day in _schedules.Where(s => s.DayOfWeek != DayOfWeek.Monday && s.IsWorkingDay))
+        {
+            day.StartTime = monday.StartTime;
+            day.EndTime = monday.EndTime;
+        }
+    }
+
+    private async Task SaveSchedule()
+    {
+        if (_schedules == null) return;
+        _isSaving = true;
+
+        var request = new SaveWeeklyScheduleDto
+        {
+            StaffId = StaffId,
+            UpdatedByStaffId = CurrentUserStaffId,
+            Schedules = _schedules
+        };
+
+        var result = await staffService.SaveWeeklyScheduleAsync(request);
+        _isSaving = false;
+
+        if (result.Success)
+        {
+            Snackbar.Add(result.Message, Severity.Success);
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        else
+        {
+            Snackbar.Add(result.Message, Severity.Error);
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

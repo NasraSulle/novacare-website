@@ -979,6 +979,60 @@ namespace NovaCare.Services
                     PatientStatusName = visit.PatientStatus != null ? visit.PatientStatus.PatientStatusName : string.Empty,
                     PatientTypeName = visit.PatientType != null ? visit.PatientType.PatientTypeName : string.Empty,
 
+
+                    PreliminaryTest = visit.PreliminaryTest == null ? null : new PreliminaryTestDto
+                    {
+                        Id = visit.PreliminaryTest.Id,
+                        PreliminaryPressure = visit.PreliminaryTest.PreliminaryPressure,
+                        PreliminaryHeight = visit.PreliminaryTest.PreliminaryHeight,
+                        PreliminaryWeight = visit.PreliminaryTest.PreliminaryWeight,
+                        VisitId = visit.PreliminaryTest.VisitId,
+                    },
+
+
+                    // 1. Consultations
+                    Consultations = visit.Consultations.Select(c => new ConsultationDto
+                    {
+                        Id = c.Id,
+                        DoctorId = c.DoctorId,
+                        StartDate = c.StartDate,
+                        FinishDate = c.FinishDate,
+                        IsReadyForService = c.BillItem != null && (
+                                c.BillItem.PaymentStatusId == 3
+                                || (c.BillItem.IsInsuranceCovered && c.BillItem.PatientPayableAmount == 0m)
+                            )
+                        //DoctorName = c.Doctor != null ? c.Doctor.FullName : string.Empty,
+                    }).ToList(),
+
+                    // 2 Lab Tests
+                    LabTests = visit.LabTests.Select(l => new LabTestDto
+                    {
+                        Id = l.Id,
+                        RequesteeId = l.RequesteeId,
+                        IsReadyForService = l.BillItem != null && (
+                                l.BillItem.PaymentStatusId == 3
+                                || (l.BillItem.IsInsuranceCovered && l.BillItem.PatientPayableAmount == 0m)
+                            )
+                    }).ToList(),
+                    // 3. Prescriptions
+                    Prescriptions = visit.Prescriptions.Select(p => new PrescriptionDto
+                    {
+                        Id = p.Id,
+                        IsReadyForService = p.BillItem != null && (
+                            p.BillItem.PaymentStatusId == 3
+                            || (p.BillItem.IsInsuranceCovered && p.BillItem.PatientPayableAmount == 0m)
+                        )
+                    }).ToList(),
+                    // 4. Treatments
+                    Treatments = visit.Treatments.Select(t => new TreatmentDto
+                    {
+                        Id = t.Id,
+                        IsReadyForService = t.BillItem != null && (
+                            t.BillItem.PaymentStatusId == 3
+                            || (t.BillItem.IsInsuranceCovered && t.BillItem.PatientPayableAmount == 0m)
+                        )
+                    }).ToList(),
+
                     // Payment Mode & Insurance Details
                     PaymentModeId = visit.PaymentModeId,
                     PatientInsuaranceId = visit.PatientInsuaranceId,

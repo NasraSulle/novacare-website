@@ -5,7 +5,7 @@
     {
         if(sunMoon == 1)
         {
-            <img src="images/sunrise.png" height="20" /><span class="w-100"> @GreetingMessage</span>
+            <img src="Images/sunrise.png" height="20" /><span class="w-100"> @GreetingMessage</span>
         }
         else if (sunMoon == 2)
         {
@@ -13,7 +13,7 @@
         }
         else if (sunMoon == 3)
         {
-            <img src="images/sunset.jpg" height="20" /><span class="w-100">@GreetingMessage</span>
+            <img src="Images/sunset.jpg" height="20" /><span class="w-100">@GreetingMessage</span>
         }
         else if (sunMoon == 4)
         {
@@ -73,7 +73,18 @@
                 sunMoon = 4;
             }
 
-            GreetingMessage = $"{salutation}, {currentUser?.FisrtName?.Substring(0, 1).ToUpper()}{currentUser?.FisrtName?.Substring(1).ToLower()}";
+            //GreetingMessage = $"{salutation}, {currentUser?.FisrtName?.Substring(0, 1).ToUpper()}{currentUser?.FisrtName?.Substring(1).ToLower()}";
+
+            var firstName = currentUser?.FisrtName?.Trim();
+
+            var formattedName = string.IsNullOrEmpty(firstName)
+                ? string.Empty
+                : char.ToUpper(firstName[0]) + firstName.Substring(1).ToLower();
+
+            GreetingMessage = string.IsNullOrEmpty(formattedName)
+                ? salutation
+                : $"{salutation}, {formattedName}";
+
         }
     }
 }

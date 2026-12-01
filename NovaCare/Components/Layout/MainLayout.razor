@@ -10,8 +10,8 @@
             </MudDrawer>
 
             <MudAppBar Elevation="0"
-                       Class="border-1 border-top border-start border-end"
-                       Style="background-color: var(--mud-palette-appbar-background); color: var(--mud-palette-appbar-text); border-color: var(--mud-palette-divider) !important;">
+                       Class="appbar-gradient-border"
+                       Style="color: var(--mud-palette-appbar-text);">
                 <MudStaticNavDrawerToggle DrawerId="nav-drawer" @bind-Open="_drawerOpen" Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" />
                 <MudText Typo="Typo.h5" Class="ml-3">NovaCare</MudText>
                 <MudSpacer />
@@ -19,6 +19,12 @@
                     <small><Greeting /></small>
                 </div>
                 <Themer @bind-DarkMode="darkMode" />
+
+                <!---->
+
+                <ProfilePopOver CurrentUser="currentUser" />
+
+                <!---->
             </MudAppBar>
 
             <MudMainContent Class="pt-16" Style="min-height: 100vh; background-color: var(--mud-palette-background);">
@@ -50,4 +56,5 @@
     {
         currentUser = await userService.GetLoggedInUserAsync();
     }
+
 }

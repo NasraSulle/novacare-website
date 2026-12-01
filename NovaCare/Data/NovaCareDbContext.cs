@@ -52,7 +52,10 @@ namespace NovaCare.Data
                 new StaffTitleGroup { Id = 2, GroupName = "Doctors" },
                 new StaffTitleGroup { Id = 3, GroupName = "Nurses" },
                 new StaffTitleGroup { Id = 4, GroupName = "Administrators" },
-                new StaffTitleGroup { Id = 5, GroupName = "Helpers" }
+                new StaffTitleGroup { Id = 5, GroupName = "Helpers" },
+                new StaffTitleGroup { Id = 6, GroupName = "LabTechs" },
+                new StaffTitleGroup { Id = 7, GroupName = "Pharmacists" },
+                new StaffTitleGroup { Id = 8, GroupName = "Cashiers" }
                 );
 
             builder.Entity<StaffTitle>().HasData(
@@ -62,9 +65,10 @@ namespace NovaCare.Data
                 new StaffTitle { Id = 4, StaffTypeId = 1, StaffTitleName = "HOD", TitleGroupId = 1 },
                 new StaffTitle { Id = 5, StaffTypeId = 1, StaffTitleName = "Receptionist", TitleGroupId = 5 },
                 new StaffTitle { Id = 6, StaffTypeId = 1, StaffTitleName = "Maintenance Office", TitleGroupId = 5 },
-                new StaffTitle { Id = 7, StaffTypeId = 2, StaffTitleName = "Pharmacist", TitleGroupId = 5 },
+                new StaffTitle { Id = 7, StaffTypeId = 2, StaffTitleName = "Pharmacist", TitleGroupId = 7 },
                 new StaffTitle { Id = 8, StaffTypeId = 1, StaffTitleName = "System Admin", TitleGroupId = 4 },
-                new StaffTitle { Id = 9, StaffTypeId = 1, StaffTitleName = "Cashier", TitleGroupId = 4 }
+                new StaffTitle { Id = 9, StaffTypeId = 1, StaffTitleName = "Cashier", TitleGroupId = 8 },
+                new StaffTitle { Id = 10, StaffTypeId = 2, StaffTitleName = "LabTech", TitleGroupId = 6 }
                 );
 
             builder.Entity<StaffStatus>().HasData(
@@ -431,6 +435,16 @@ namespace NovaCare.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
 
+            builder.Entity<StaffSchedule>()
+            .HasIndex(s => new { s.StaffId, s.DayOfWeek })
+            .IsUnique();
+
+            builder.Entity<StaffSchedule>()
+                .HasOne(s => s.Staff)
+                .WithMany(st => st.Schedules)
+                .HasForeignKey(s => s.StaffId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             #endregion
 
         }
@@ -523,6 +537,7 @@ namespace NovaCare.Data
         public DbSet<Allergy> Allergies { get; set; }
         public DbSet<Referral> Referrals { get; set; }
         public DbSet<Blood> Bloods { get; set; }
+        public DbSet<StaffSchedule> StaffSchedules { get; set; }
 
         #endregion
 

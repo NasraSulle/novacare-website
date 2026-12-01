@@ -2848,10 +2848,16 @@ namespace NovaCare.Migrations
                     b.Property<bool>("IsViewAllAdmins")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsViewAllCashiers")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsViewAllDoctors")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsViewAllHelps")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsViewAllLabTechs")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsViewAllLabTests")
@@ -2867,6 +2873,9 @@ namespace NovaCare.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsViewAllPatients")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsViewAllPharmacists")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsViewAllRooms")
@@ -2963,6 +2972,44 @@ namespace NovaCare.Migrations
                     b.HasIndex("StaffStatusId");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("NovaCare.Modals.StaffModals.StaffSchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan?>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsWorkingDay")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StaffId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<TimeSpan?>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("UpdatedByStaffId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StaffId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("StaffSchedules");
                 });
 
             modelBuilder.Entity("NovaCare.Modals.StaffModals.StaffStatus", b =>
@@ -3078,7 +3125,7 @@ namespace NovaCare.Migrations
                             RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             StaffTitleName = "Pharmacist",
                             StaffTypeId = 2,
-                            TitleGroupId = 5
+                            TitleGroupId = 7
                         },
                         new
                         {
@@ -3094,7 +3141,15 @@ namespace NovaCare.Migrations
                             RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             StaffTitleName = "Cashier",
                             StaffTypeId = 1,
-                            TitleGroupId = 4
+                            TitleGroupId = 8
+                        },
+                        new
+                        {
+                            Id = 10,
+                            RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StaffTitleName = "LabTech",
+                            StaffTypeId = 2,
+                            TitleGroupId = 6
                         });
                 });
 
@@ -3146,6 +3201,24 @@ namespace NovaCare.Migrations
                         {
                             Id = 5,
                             GroupName = "Helpers",
+                            RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            GroupName = "LabTechs",
+                            RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            GroupName = "Pharmacists",
+                            RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 8,
+                            GroupName = "Cashiers",
                             RegisteredDate = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
@@ -4467,6 +4540,17 @@ namespace NovaCare.Migrations
                     b.Navigation("StaffStatus");
                 });
 
+            modelBuilder.Entity("NovaCare.Modals.StaffModals.StaffSchedule", b =>
+                {
+                    b.HasOne("NovaCare.Modals.StaffModals.Staff", "Staff")
+                        .WithMany("Schedules")
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Staff");
+                });
+
             modelBuilder.Entity("NovaCare.Modals.StaffModals.StaffTitle", b =>
                 {
                     b.HasOne("NovaCare.Modals.StaffModals.StaffType", "StaffType")
@@ -4831,6 +4915,8 @@ namespace NovaCare.Migrations
             modelBuilder.Entity("NovaCare.Modals.StaffModals.Staff", b =>
                 {
                     b.Navigation("Doctor");
+
+                    b.Navigation("Schedules");
                 });
 
             modelBuilder.Entity("NovaCare.Modals.StaffModals.StaffStatus", b =>

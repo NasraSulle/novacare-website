@@ -1,9 +1,16 @@
-﻿<MudItem Style="display:flex; justify-content:flex-start; align-items:center; color: var(--mud-palette-text-primary);">
-    <MudIcon Icon="@Icon" Color="Color.Inherit" Size="Size.Medium" Class="mb-2 mr-2" />
-    <MudText Typo="Typo.h5" GutterBottom="true">@Title</MudText>
-</MudItem>
+﻿<div class="d-flex flex-column mb-3">
+     <MudItem Style="display:flex; justify-content:flex-start; align-items:center; color: var(--mud-palette-text-primary);">
+     @* <MudIcon Icon="@Icon" Color="Color.Inherit" Size="Size.Medium" Class="mb-2 mr-2" /> *@
+         <MudText Typo="Typo.h5" GutterBottom="true" Class="mb-0">@Title</MudText>
+     </MudItem>
+
+     <MudText Typo="Typo.body2" Class="mt-0 mt-sm-0" Style="color: var(--mud-palette-text-secondary);">
+        @BriferNote
+    </MudText>
+</div>
 
 @code {
     [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? BriferNote { get; set; }
     [Parameter] public string? Title { get; set; }
 }

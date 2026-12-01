@@ -1,0 +1,179 @@
+﻿@using NovaCare.Components.Pages.StaffPages
+@rendermode InteractiveServer
+
+@inject IDialogService Dialog
+
+
+<div class="relative d-inline-block">
+    <MudButton Style="width: 130px;"
+               OnClick="@(() => _open = !_open)"
+               Variant="Variant.Outlined"
+               Class="border-secondary-subtle rounded-pill px-1">
+        <MudAvatar Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled" Class="mr-1 avatar-gradient-ring">
+            @if (CurrentUser?.StaffPhoto is { Length: > 0 })
+            {
+                <MudImage ObjectFit="ObjectFit.Cover"
+                          Src="@($"data:image/jpeg;base64,{Convert.ToBase64String(CurrentUser.StaffPhoto)}")"
+                          Alt="Profile Photo" />
+            }
+            else
+            {
+                <MudImage Src="Images/dp.png" Alt="Default Profile" />
+            }
+        </MudAvatar>
+
+        <MudStack Spacing="0" Class="overflow-hidden text-left">
+            <MudText Typo="Typo.caption" Class="text-truncate font-weight-bold" Style="opacity: 0.90; line-height: 1.2;">
+                @GetFormattedName()
+            </MudText>
+            <MudText Typo="Typo.caption" Class="text-truncate" Style="opacity: 0.75; line-height: 1.2; font-size: 10px !important;">
+                @CurrentUser?.AdministrativeTitleName
+            </MudText>
+        </MudStack>
+    </MudButton>
+
+    <MudPopover Open="@_open"
+                AnchorOrigin="Origin.BottomRight"
+                TransformOrigin="Origin.TopRight"
+                OverflowBehavior="OverflowBehavior.FlipNever"
+                Class="mt-1">
+        <MudPaper Elevation="0"
+                  Class="vitals-bridge pa-3 rounded-top-1 rounded-bottom-0 text-white d-flex align-center justify-space-between"
+                  Style="">
+
+                <MudBadge Color="Color.Success" Overlap="true" Bordered="true" Dot="true" Class="mr-2">
+                    <MudAvatar Size="Size.Medium" Color="Color.Primary" Variant="Variant.Filled">
+                        @if (CurrentUser?.StaffPhoto == null)
+                        {
+                            <MudImage Src="Images/dp.png" Alt="Default Profile" />
+                        }
+                        else
+                        {
+                            <MudImage ObjectFit="ObjectFit.Cover"
+                                      Src="@($"data:image/jpeg;base64,{Convert.ToBase64String(CurrentUser.StaffPhoto)}")"
+                                      Alt="Profile Photo" />
+                        }
+                    </MudAvatar>
+                </MudBadge>
+
+                <MudStack Spacing="0" Class="overflow-hidden">
+                    <MudText Typo="Typo.subtitle2" Class="text-truncate font-weight-bold" Style="line-height: 1.2; color: #ffffff;">
+                        @GetFormattedName()
+                    </MudText>
+                    <MudText Typo="Typo.caption" Class="text-truncate" Style="opacity: 0.75; line-height: 1.2; color: #ffffff;">
+                        @CurrentUser?.Email
+                    </MudText>
+                </MudStack>
+        </MudPaper>
+        <MudList T="string" Dense="true">
+            <MudListItem Class="p-0">
+                <MudButton Class="w-100 justify-start px-3 py-2" OnClick="@(() => OpenMyProfileModal(CurrentUser?.Id ?? string.Empty))">
+                    <MudIcon Icon="@Icons.Material.Outlined.PermIdentity"
+                             Size="Size.Medium"
+                             Color="Color.Success"
+                             Class="bg-success-subtle pa-1 rounded-1 me-2" />
+                    <MudText Typo="Typo.body2">My Profile</MudText>
+                </MudButton>
+            </MudListItem>
+            <MudListItem Class="p-0">
+                <MudButton Class="w-100 justify-start px-3 py-2" OnClick="OpenAccountSettingsModal">
+                    <MudIcon Icon="@Icons.Material.Outlined.Settings"
+                             Color="Color.Info"
+                             Size="Size.Medium"
+                             Class="bg-info-subtle pa-1 rounded-1 me-2" />
+                    <MudText Typo="Typo.body2">Account Settings</MudText>
+                </MudButton>
+            </MudListItem>
+
+            <MudDivider />
+            <MudListItem Class="p-0">
+                <form action="Account/Logout" method="post" class="w-100">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <MudButton ButtonType="ButtonType.Submit" Class="w-100 justify-start px-3 py-2">
+                        <MudIcon Icon="@Icons.Material.Rounded.Logout"
+                                 Color="Color.Error"
+                                 Size="Size.Medium"
+                                 Class="bg-danger-subtle pa-1 rounded-1 me-2" />
+                        <MudText Typo="Typo.body2" Color="Color.Error">Log Out</MudText>
+                    </MudButton>
+                </form>
+            </MudListItem>
+
+        </MudList>
+    </MudPopover>
+
+    <MudOverlay Visible="@_open" OnClick="@(() => _open = false)" DarkBackground="false" AutoClose="true" />
+</div>
+
+@code {
+    private bool _open;
+    private string? currentUrl;
+
+    [Parameter] public StaffDto? CurrentUser { get; set; }
+    private readonly DialogOptions _maxWidth = new() { MaxWidth = MaxWidth.Large, FullWidth = true, BackdropClick = false };
+
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    private string GetFormattedName()
+    {
+        if (CurrentUser == null) return string.Empty;
+
+        var middle = string.IsNullOrWhiteSpace(CurrentUser.MiddleName)
+            ? ""
+            : $" {CurrentUser.MiddleName.Trim()[0].ToString().ToUpper()}.";
+
+        return $"{CurrentUser.FisrtName}{middle} {CurrentUser.LastName}".Trim();
+    }
+
+    public async Task OpenMyProfileModal(string staffId)
+    {
+        var Parameters = new DialogParameters
+        {
+            {"StaffId" , CurrentUser?.Id},
+            {"CurrentUser" , CurrentUser}
+        };
+
+        var dialog = await Dialog.ShowAsync<EditStaffModal>("Edit Staff Details", Parameters, _maxWidth);
+        var result = await dialog.Result;
+
+        if (result != null && result.Canceled)
+        {
+            await OnInitializedAsync();
+        }
+    }
+
+    public async Task OpenAccountSettingsModal()
+    {
+        // var Parameters = new DialogParameters
+        // {
+        //     {"GottenUser" , CurrentUser}
+        // };
+
+        // var dialog = await Dialog.ShowAsync<Account.Shared.ManageLayout>("Account Settings", Parameters, _maxWidth);
+        // var result = await dialog.Result;
+
+        // if (result != null && result.Canceled)
+        // {
+        //     await OnInitializedAsync();
+        // }
+
+        NavigationManager.NavigateTo("Account/Manage");
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

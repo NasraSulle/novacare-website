@@ -12,7 +12,7 @@
                 }
                 else if (!isLoading && (FilteredMedicines == null || !FilteredMedicines.Any()) && string.IsNullOrWhiteSpace(searchString))
                 {
-            <MudPaper Elevation="0" Class="pa-6 border rounded-lg text-center" Style="background-color: rgba(63,81,181,0.02);">
+            <MudPaper Elevation="0" Class="pa-0 text-center">
                 <div class="d-flex flex-column flex-sm-row justify-space-between align-center mb-4 gap-2">
                     <MudText Typo="Typo.h6">@($"{Genre} {(string.IsNullOrWhiteSpace(FilterBy) ? "" : $"- {FilterBy}")}")</MudText>
 @if (CurrentUser != null && CurrentUser.IsCreateNewMedicine && !isReport)
@@ -80,7 +80,7 @@
                          Bordered="false"
                          Dense="true"
                          RowStyle="cursor: pointer;"
-                         RowClick="@((args) => {if(!isReport)PreviewMedicineProfile(args.Item);})">
+                         RowClick="@((args) => {if(CurrentUser != null && CurrentUser.IsViewMedicineById && !isReport)PreviewMedicineProfile(args.Item);})">
                 <ToolBarContent>
                     <div class="d-flex flex-column flex-md-row justify-space-between align-stretch align-md-center w-100 gap-2 py-2">
                         <div class="d-flex align-center gap-2">
@@ -195,7 +195,7 @@
                     </TemplateColumn>
 
                     @* Row Action *@
-                    @if (!isReport)
+                    @if (CurrentUser != null && CurrentUser.IsViewMedicineById && !isReport)
                     {
                     <TemplateColumn Title="" CellStyle="width: 56px; text-align: right;">
                         <CellTemplate>
@@ -330,7 +330,8 @@
     {
         var Parameters = new DialogParameters
         {
-            {"CurrentMedicine" , item}
+            {"CurrentMedicine" , item},
+            {"CurrentUser" , CurrentUser}
         };
         var dialog = await Dialog.ShowAsync<EditMedicine>("Medicine Details", Parameters, _maxWidth);
         var result = await dialog.Result;

@@ -91,6 +91,8 @@
                                 }
                             </MudItem>
                             <MudItem Style="display:flex; justify-content:end; ">
+                                @if (CurrentUser != null && CurrentUser.IsUpdateOrEditMedicine)
+                                {
                                 <MudStaticButton Variant="Variant.Filled" Color="Color.Success" FormAction="FormAction.Submit" Disabled="isSaving" Class="mt-3 me-1">
                                     @if (isSaving)
                                     {
@@ -102,6 +104,7 @@
                                         <MudText> Update Medicines</MudText>
                                     }
                                 </MudStaticButton>
+                                }
                                 <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="ReturnToMedicinesPage" Class="mt-3">Back</MudButton>
                             </MudItem>
                         </MudItem>
@@ -115,6 +118,7 @@
 @code {
     [Parameter] public EventCallback<bool> OnBack { get; set; }
     [CascadingParameter] private IMudDialogInstance MudDialog { get; set; }
+    [Parameter] public StaffDto CurrentUser { get; set; } = new();
 
     List<MedicineDto>? AllMedicines;
     List<MedicineGenreDto> AllMedicineGenres = new();
