@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public string StaffId { get; set; }
+        public string StaffId { get; set; } = string.Empty;
 
         public DayOfWeek DayOfWeek { get; set; }
 

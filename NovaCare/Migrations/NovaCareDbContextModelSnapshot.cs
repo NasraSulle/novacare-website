@@ -3001,8 +3001,8 @@ namespace NovaCare.Migrations
                     b.Property<TimeSpan?>("StartTime")
                         .HasColumnType("time");
 
-                    b.Property<int?>("UpdatedByStaffId")
-                        .HasColumnType("int");
+                    b.Property<string>("UpdatedByStaffId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

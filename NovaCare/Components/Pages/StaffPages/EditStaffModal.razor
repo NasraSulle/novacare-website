@@ -565,9 +565,9 @@
                                                                         @if (day.IsWorkingDay)
                                                                         {
                                                                             <div class="d-flex align-center gap-1">
-                                                                                <MudTimePicker @bind-Time="day.StartTime" AmPm="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width: 130px;" />
+                                                                                <MudTimePicker @bind-Time="day.StartTime" AmPm="true" Variant="Variant.Outlined" Margin="Margin.Dense"  />
                                                                                 <MudText>–</MudText>
-                                                                                <MudTimePicker @bind-Time="day.EndTime" AmPm="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width: 130px;" />
+                                                                                <MudTimePicker @bind-Time="day.EndTime" AmPm="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
                                                                             </div>
                                                                         }
                                                                         else
