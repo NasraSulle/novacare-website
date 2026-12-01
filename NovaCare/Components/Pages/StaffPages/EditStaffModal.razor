@@ -463,7 +463,7 @@
                             <MudItem md="6">
                                 <MudPaper Elevation="0" Class="pa-3" Outlined="true">
                                     <MudText Typo="Typo.subtitle2">
-                                        @(isEditStaff ? "Granted Permissions" : "Other Information") to @(isEditStaff ? "Permissions & Schedule" : "Other Information").)
+                                        @(isEditStaff ? "Permissions & Schedule" : "Other Information")
                                     </MudText>
                                     <MudGrid Spacing="2" Class="pa-3">
                                         <MudItem md="12" Class="ps-0 pt-0">
@@ -709,7 +709,9 @@
                                 <MudItem md="7">
                                     @if (isCreatedSuccessfully)
                                     {
-                                        <MudAlert Severity="Severity.Success" ContentAlignment="HorizontalAlignment.Center">@successMessage</MudAlert>
+                                        <MudAlert Severity="@(isError ? Severity.Error : Severity.Success)" ContentAlignment="HorizontalAlignment.Center">
+                                            @successMessage
+                                        </MudAlert>
                                     }
                                 </MudItem>
                                 <MudItem md="5" Style="align-content:center; text-align:end">
@@ -780,6 +782,7 @@
     bool isEditStaff;
     bool isTrue;
     bool isDesignCorner = true;
+    bool isError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -951,11 +954,13 @@
             if (!scheduleResult.Success)
             {
                 successMessage = scheduleResult.Message;
+                isError = true;
                 isCreatedSuccessfully = true;
                 return;
             }
 
-            successMessage = "Staff Updated Successfully!";
+            isError = false;
+            successMessage = "Staff & Schedule Updated Successfully!";
             isCreatedSuccessfully = true;
 
             if (!string.IsNullOrWhiteSpace(CurrentDoctor.MedicalLicenseNumber))
